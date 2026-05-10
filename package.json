@@ -23,7 +23,7 @@
         "@testing-library/react": "^13.4.0",
         "@testing-library/user-event": "^13.5.0",
         "array-move": "^4.0.0",
-        "axios": "^1.15.0",
+        "axios": "^1.16.0",
         "query-string": "^9.2.2",
         "react": "^18.3.1",
         "react-dom": "^18.3.1",
@@ -31,7 +31,7 @@
         "react-router-dom": "^6.30.3",
         "react-swipeable": "^7.0.2",
         "tss-react": "^4.9.12",
-        "uuid": "^12.0.0"
+        "uuid": "^12.0.1"
     },
     "devDependencies": {
         "@eslint/js": "^9.33.0",
