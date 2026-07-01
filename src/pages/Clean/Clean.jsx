@@ -2,8 +2,8 @@ import React, { useContext, useState } from 'react';
 import { Box, Button, CircularProgress, Typography } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 
-import { Context } from '../../contexts/mainContext.js';
-import { AlertSeverity } from '../../enums/AlertSeverity';
+import { MainContext } from '../../contexts/mainContext.js';
+import { AlertSeverity } from '../../enums/enums.js';
 import * as RecipeService from '../../services/recipeService';
 
 const useStyles = makeStyles()(() => ({
@@ -26,7 +26,7 @@ const useStyles = makeStyles()(() => ({
 const Clean = (props) => {
     const { classes, cx } = useStyles(props);
     const [ loading, setLoading ] = useState(false);
-    const [ , dispatch ] = useContext(Context);
+    const [ , dispatch ] = useContext(MainContext);
     let recipes = [];
 
     try {

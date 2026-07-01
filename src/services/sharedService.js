@@ -13,6 +13,18 @@ export const getPreferences = () => {
     return preferences;
 }
 
+export const getCurrentDateFormatted = () => {
+    const now = new Date();
+
+    const dateOptions = {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+    };
+
+    return `${new Intl.DateTimeFormat(undefined, dateOptions).format(now)}`.replace(/\//g, '');
+};
+
 export const getErrorMessage = (error) => {
     let msg = '';
 

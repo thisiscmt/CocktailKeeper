@@ -2,8 +2,8 @@ import React, { useContext, useEffect, useState } from 'react';
 import { Box, MenuItem, Select } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 
-import { Context } from '../../contexts/mainContext.js';
-import { AlertSeverity } from '../../enums/AlertSeverity';
+import { MainContext } from '../../contexts/mainContext.js';
+import { AlertSeverity } from '../../enums/enums.js';
 import { Colors } from '../../services/themeService';
 import * as Constants from '../../constants/constants';
 import * as SharedService from '../../services/sharedService';
@@ -35,7 +35,7 @@ const useStyles = makeStyles()(() => ({
 const Preferences = (props) => {
     const { classes, cx } = useStyles(props);
     const [ defaultUnit, setDefaultUnit ] = useState(SharedService.getPreferences().defaultUnit);
-    const [, dispatch] = useContext(Context);
+    const [, dispatch] = useContext(MainContext);
 
     useEffect(() => {
         document.title = 'Preferences - Cocktail Keeper';

@@ -3,13 +3,16 @@ import { FormControl, FormControlLabel, TextField, Button, Box, Radio, RadioGrou
 import { makeStyles } from 'tss-react/mui';
 
 import LoadingOverlay from '../../components/LoadingOverlay/LoadingOverlay.jsx';
-import { Context } from '../../contexts/mainContext.js';
-import { AlertSeverity } from '../../enums/AlertSeverity';
+import { MainContext } from '../../contexts/mainContext.js';
+import { AlertSeverity, DataProvider } from '../../enums/enums.js';
 import { Colors } from '../../services/themeService';
 import * as Constants from '../../constants/constants';
 import * as DataService from '../../services/dataService';
 import * as RecipeService from '../../services/recipeService';
+import * as GoogleAPIService from '../../services/googleAPIService';
 import * as SharedService from '../../services/sharedService';
+import {Google} from '@mui/icons-material';
+import {getCurrentDateFormatted} from '../../services/sharedService';
 
 const useStyles = makeStyles()((theme) => ({
     mainContainer: {
@@ -73,12 +76,18 @@ const useStyles = makeStyles()((theme) => ({
         fontSize: '14px',
         fontWeight: 500,
         marginRight: '12px',
-        minWidth: '90px',
+        minWidth: '100px',
         textAlign: 'right'
     },
 
     providerLabel: {
         marginRight: '16px'
+    },
+
+    providerGroup: {
+        '& .MuiFormControlLabel-label': {
+            fontSize: '14px'
+        }
     },
 
     providerOptions: {
@@ -89,16 +98,23 @@ const useStyles = makeStyles()((theme) => ({
 
 const Config = (props) => {
     const { classes, cx } = useStyles(props);
-    const [ , dispatch ] = useContext(Context);
+    const [ , dispatch ] = useContext(MainContext);
     const [ userName, setUserName ] = useState(localStorage.getItem(Constants.STORAGE_USER_NAME) ? localStorage.getItem(Constants.STORAGE_USER_NAME) : '');
     const [ password, setPassword ] = useState(localStorage.getItem(Constants.STORAGE_PASSWORD) ? '********' : '');
     const [ passwordChanged, setPasswordChanged ] = useState(false);
-    const [ provider, setProvider ] = useState('Server');
+    const [ dataProvider, setDataProvider ] = useState(localStorage.getItem(Constants.STORAGE_DATA_PROVIDER)
+        ? localStorage.getItem(Constants.STORAGE_DATA_PROVIDER)
+        : DataProvider.Server);
     const [ loading, setLoading ] = useState(false);
 
     useEffect(() => {
         document.title = 'Config - Cocktail Keeper';
     });
+
+    const handleChangeDataProvider = (event) => {
+        localStorage.setItem(Constants.STORAGE_DATA_PROVIDER, event.target.value);
+        setDataProvider(event.target.value);
+    }
 
     const handleChangeUserName = (event) => {
         setUserName(event.target.value);
@@ -110,29 +126,41 @@ const Config = (props) => {
     }
 
     const handleBackupCocktailData = async () => {
-        if (userName && password) {
-            dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: ''} });
-            const passwordToUse = passwordChanged ? password : localStorage.getItem(Constants.STORAGE_PASSWORD);
-            const authHeader = 'Basic ' + window.btoa(userName + ':' + passwordToUse);
+        const recipeData = RecipeService.getRecipeData();
 
-            try {
-                setLoading(true);
-                await DataService.backupCocktailData(authHeader, RecipeService.getRecipeData());
-                localStorage.setItem(Constants.STORAGE_USER_NAME, userName);
+        if (dataProvider === DataProvider.GoogleDrive) {
+            const dateStamp = SharedService.getCurrentDateFormatted();
+            const fileName = `Cocktail Keeper backup_${dateStamp}.json`;
 
-                if (passwordChanged) {
-                    localStorage.setItem(Constants.STORAGE_PASSWORD, password);
+            const response = await GoogleAPIService.createFile(fileName, recipeData);
+
+            console.log('response: %o', response);
+
+        } else {
+            if (userName && password) {
+                dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: ''} });
+                const passwordToUse = passwordChanged ? password : localStorage.getItem(Constants.STORAGE_PASSWORD);
+                const authHeader = 'Basic ' + window.btoa(userName + ':' + passwordToUse);
+
+                try {
+                    setLoading(true);
+                    await DataService.backupCocktailData(authHeader, recipeData);
+                    localStorage.setItem(Constants.STORAGE_USER_NAME, userName);
+
+                    if (passwordChanged) {
+                        localStorage.setItem(Constants.STORAGE_PASSWORD, password);
+                    }
+
+                    dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: 'Cocktail data backed up successfully', severity: AlertSeverity.Success} });
+                } catch (error) {
+                    dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: SharedService.getErrorMessage(error), severity: AlertSeverity.Error} });
+                } finally {
+                    setLoading(false);
                 }
-
-                dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: 'Cocktail data backed up successfully', severity: AlertSeverity.Success} });
-            } catch (error) {
-                dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: SharedService.getErrorMessage(error), severity: AlertSeverity.Error} });
-            } finally {
-                setLoading(false);
             }
-        }
-        else {
-            dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: 'You must provide a user name and password', severity: AlertSeverity.Warning} });
+            else {
+                dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: 'You must provide a user name and password', severity: AlertSeverity.Warning} });
+            }
         }
     };
 
@@ -175,6 +203,30 @@ const Config = (props) => {
             <Box>
                 <FormControl>
                     <FormControlLabel
+                        classes={{ root: cx(classes.textFieldLabelRoot), label: `${cx(classes.textFieldLabel)} ${cx(classes.providerLabel)}` }}
+                        labelPlacement='start'
+                        label='Data Provider:'
+                        control={
+                            <RadioGroup row={true} name='Provider' value={dataProvider} className={cx(classes.providerGroup)} onChange={handleChangeDataProvider}>
+                                <FormControlLabel
+                                    value={DataProvider.Server}
+                                    label='Cocktail Keeper Server'
+                                    control={<Radio color='primary' className={cx(classes.providerOptions)} />}
+                                />
+                                <FormControlLabel
+                                    value={DataProvider.GoogleDrive}
+                                    label='Google Drive'
+                                    control={<Radio color='primary' className={cx(classes.providerOptions)} />}
+                                />
+                            </RadioGroup>
+                        }
+                    />
+                </FormControl>
+            </Box>
+
+            <Box className={cx(classes.section)}>
+                <FormControl disabled={dataProvider !== DataProvider.Server}>
+                    <FormControlLabel
                         classes={{ root: cx(classes.textFieldLabelRoot), label: cx(classes.textFieldLabel) }}
                         labelPlacement='start'
                         label='User name:'
@@ -199,7 +251,7 @@ const Config = (props) => {
             </Box>
 
             <Box className={cx(classes.section)}>
-                <FormControl>
+                <FormControl disabled={dataProvider !== DataProvider.Server}>
                     <FormControlLabel
                         classes={{ root: cx(classes.textFieldLabelRoot), label: cx(classes.textFieldLabel) }}
                         labelPlacement='start'
@@ -235,25 +287,6 @@ const Config = (props) => {
                     <Typography variant='body2' className={cx(classes.lastChanged)}><span>{lastChangeTimestamp}</span></Typography>
                 </Box>
             }
-
-            <Box className={cx(classes.radioButtonSection)}>
-                <FormControl>
-                    <FormControlLabel
-                        classes={{ root: cx(classes.textFieldLabelRoot), label: `${cx(classes.textFieldLabel)} ${cx(classes.providerLabel)}` }}
-                        labelPlacement='start'
-                        label='Provider:'
-                        control={
-                            <RadioGroup row={true} name='Provider' value={provider} onChange={event => setProvider(event.target.value)}>
-                                <FormControlLabel
-                                    value='Server'
-                                    label='Server'
-                                    control={<Radio color='primary' className={cx(classes.providerOptions)} />}
-                                />
-                            </RadioGroup>
-                        }
-                    />
-                </FormControl>
-            </Box>
 
             <Box className={cx(classes.section)}>
                 <Button variant='outlined' color='primary' size='small' onClick={handleBackupCocktailData}

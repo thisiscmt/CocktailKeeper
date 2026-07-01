@@ -4,7 +4,7 @@ import { Alert, Fade } from '@mui/material';
 import { AddBoxOutlined } from '@mui/icons-material';
 import { makeStyles } from 'tss-react/mui';
 
-import { Context } from '../../contexts/mainContext.js';
+import { MainContext } from '../../contexts/mainContext.js';
 
 const useStyles = makeStyles()(() => ({
     header: {
@@ -29,7 +29,7 @@ const useStyles = makeStyles()(() => ({
 
 const Header = (props) => {
     const { classes, cx } = useStyles(props);
-    const [state, dispatch] = useContext(Context);
+    const [state, dispatch] = useContext(MainContext);
     const location = useLocation();
 
     // We clear any previous banner message upon each route change

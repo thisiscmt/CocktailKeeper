@@ -13,6 +13,7 @@ import ErrorPage from './pages/ErrorPage/ErrorPage.jsx';
 import Header from './components/Header/Header.jsx';
 import Footer from './components/Footer/Footer.jsx';
 import Store from './stores/mainStore.jsx';
+import { AuthProvider } from './contexts/AuthProvider.jsx';
 
 const useStyles = makeStyles()(() => ({
     siteContainer: {
@@ -37,24 +38,26 @@ function App() {
     return (
         <Store>
             <BrowserRouter>
-                <Container maxWidth='sm' disableGutters={true} className={cx(classes.siteContainer)}>
-                    <Paper elevation={3} className={cx(classes.siteBackground)}>
-                        <Header/>
+                <AuthProvider>
+                    <Container maxWidth='sm' disableGutters={true} className={cx(classes.siteContainer)}>
+                        <Paper elevation={3} className={cx(classes.siteBackground)}>
+                            <Header/>
 
-                        <Routes>
-                            <Route path='/' element={<Home />} />
-                            <Route path='/recipe/:recipeName' element={<ViewRecipe />} />
-                            <Route path='/recipe' element={<EditRecipe />} />
-                            <Route path='/recipe/:recipeName/edit' element={<EditRecipe />} />
-                            <Route path='/config' element={<Config />} />
-                            <Route path='/preferences' element={<Preferences />} />
-                            <Route path='/clean' element={<Clean />} />
-                            <Route element={<ErrorPage />} />
-                        </Routes>
+                            <Routes>
+                                <Route path='/' element={<Home />} />
+                                <Route path='/recipe/:recipeName' element={<ViewRecipe />} />
+                                <Route path='/recipe' element={<EditRecipe />} />
+                                <Route path='/recipe/:recipeName/edit' element={<EditRecipe />} />
+                                <Route path='/config' element={<Config />} />
+                                <Route path='/preferences' element={<Preferences />} />
+                                <Route path='/clean' element={<Clean />} />
+                                <Route element={<ErrorPage />} />
+                            </Routes>
 
-                        <Footer/>
-                    </Paper>
-                </Container>
+                            <Footer/>
+                        </Paper>
+                    </Container>
+                </AuthProvider>
             </BrowserRouter>
         </Store>
     );

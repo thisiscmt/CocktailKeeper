@@ -1,3 +1,4 @@
+export const STORAGE_DATA_PROVIDER = 'CK.DataProvider';
 export const STORAGE_USER_NAME = 'CK.UserName';
 export const STORAGE_PASSWORD = 'CK.Password';
 export const STORAGE_RECIPES = 'CK.Recipes';
