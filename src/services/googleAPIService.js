@@ -58,6 +58,20 @@ export const signOut = () => {
     }
 };
 
+export const listFiles = async () => {
+    try {
+        const response = await gapi.client.drive.files.list({
+            pageSize: 10,
+            fields: 'nextPageToken, files(id, name, mimeType)',
+        })
+
+        return response.result.files || [];
+    } catch (error) {
+        console.log('Error listing files: %o', error.message);
+        throw new Error('Failed to retrieve files from Google Drive.');
+    }
+}
+
 export const createFile = async (name, content) => {
 	try {
 		const boundary = 'ck_upload';
@@ -89,7 +103,7 @@ export const createFile = async (name, content) => {
 
 		return response.result;
 	} catch (error) {
-		console.log('Error creating file:', error);
+		console.log('Error creating file: %o', error.message);
 		throw new Error('Failed to create file in Google Drive.');
 	}
 };

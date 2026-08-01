@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useContext } from 'react';
-import { makeStyles } from 'tss-react/mui';
 
 import { initGAPIClient, initGIS, signInWithConsent as gisSignIn, signOut as gisSignOut } from '../services/googleAPIService.js';
 import { MainContext } from './mainContext.js';
@@ -7,27 +6,8 @@ import { AuthContext } from './AuthContext.js';
 import { DataProvider } from '../enums/enums.js';
 import * as Constants from '../constants/constants.js';
 
-const useStyles = makeStyles()(() => ({
-    initMessageContainer: {
-        padding: '20px',
-        textAlign: 'center'
-    },
-
-    initMessagePrimary: {
-        fontSize: '20px'
-    },
-
-    initMessageSecondary: {
-        color: '#666',
-        fontSize: '16px',
-        marginTop: '10px'
-    }
-}));
-
 export const AuthProvider = ({ children }) => {
-    const { classes, cx } = useStyles();
 	const [isSignedIn, setIsSignedIn] = useState(false);
-	const [isInitialized, setIsInitialized] = useState(false);
 	const [error, setError] = useState(null);
     const [ , dispatch ] = useContext(MainContext);
 
@@ -71,14 +51,12 @@ export const AuthProvider = ({ children }) => {
 					}
 				})
 
-				setIsInitialized(true);
 				setError(null);
 			} catch (error) {
 				console.log('Error initializing Google libraries:', error);
 
 				const errorMessage = error instanceof Error ? error.message : 'Failed to initialize Google Services. Please refresh the page and try again.';
 				setError(errorMessage);
-				setIsInitialized(false);
 			}
 		}
 
@@ -99,7 +77,7 @@ export const AuthProvider = ({ children }) => {
 
 	if (error) {
         dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: error.message} });
-        console.log('Error with authentication: %o', error);
+        console.log('Error with authentication: %o', error.message);
 	}
 
 	return <AuthContext.Provider value={{ isSignedIn, signIn, signOut }}>{children}</AuthContext.Provider>;
