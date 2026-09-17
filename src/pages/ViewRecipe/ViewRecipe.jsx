@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom'
+import { useParams, Link, useNavigate } from 'react-router'
 import { useSwipeable } from 'react-swipeable';
 import { Button, Card, CardContent, Container, Divider, List, ListItem, ThemeProvider } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
@@ -101,7 +101,7 @@ const ViewRecipe = (props) => {
         }
     };
 
-    const handleCopy = () => {
+    const handleClone = () => {
         let newRecipe = RecipeService.buildRecipe(recipe);
         let newName = `${newRecipe.name} - Copy`;
         let done = false;
@@ -151,9 +151,9 @@ const ViewRecipe = (props) => {
                                     variant='outlined'
                                     color='primary'
                                     size='small'
-                                    onClick={handleCopy}
+                                    onClick={handleClone}
                                 >
-                                    Copy
+                                    Clone
                                 </Button>
                             </div>
 

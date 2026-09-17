@@ -1,18 +1,18 @@
 import React, { useContext, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { FormControl, FormControlLabel, TextField, Button, Box, Radio, RadioGroup, Typography } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
+import * as UUID from 'uuid';
 
 import LoadingOverlay from '../../components/LoadingOverlay/LoadingOverlay.jsx';
 import { MainContext } from '../../contexts/mainContext.js';
-import { AuthContext } from '../../contexts/AuthContext.js';
 import { AlertSeverity, DataProvider } from '../../enums/enums.js';
 import { Colors } from '../../services/themeService';
+import useDocumentTitle from '../../hooks/useDocumentTitle.jsx';
 import * as Constants from '../../constants/constants';
 import * as DataService from '../../services/dataService';
 import * as RecipeService from '../../services/recipeService';
-import * as GoogleAPIService from '../../services/googleAPIService';
 import * as SharedService from '../../services/sharedService';
-import {COCKTAIL_DATA_BACKUP_FILE} from '../../constants/constants';
 
 const useStyles = makeStyles()((theme) => ({
     mainContainer: {
@@ -41,7 +41,6 @@ const useStyles = makeStyles()((theme) => ({
 
     lastChangedSection: {
         fontSize: '12px',
-//        marginBottom: '6px',
         marginTop: '4px',
 
         '& p': {
@@ -99,7 +98,6 @@ const useStyles = makeStyles()((theme) => ({
 const Config = (props) => {
     const { classes, cx } = useStyles(props);
     const [ , dispatch ] = useContext(MainContext);
-    const { isSignedIn, signIn } = useContext(AuthContext);
     const [ userName, setUserName ] = useState(localStorage.getItem(Constants.STORAGE_USER_NAME) ? localStorage.getItem(Constants.STORAGE_USER_NAME) : '');
     const [ password, setPassword ] = useState(localStorage.getItem(Constants.STORAGE_PASSWORD) ? '********' : '');
     const [ passwordChanged, setPasswordChanged ] = useState(false);
@@ -107,9 +105,26 @@ const Config = (props) => {
         ? localStorage.getItem(Constants.STORAGE_DATA_PROVIDER)
         : DataProvider.Server);
     const [ loading, setLoading ] = useState(false);
+    const [ searchParams, setSearchParams ] = useSearchParams();
+    useDocumentTitle('Config - Cocktail Keeper');
 
     useEffect(() => {
-        document.title = 'Config - Cocktail Keeper';
+        const getBackupMetadata = async () => {
+            const metadata = await DataService.getBackupMetadata(dataProvider);
+
+            console.log('metadata: %o', metadata);
+        };
+
+        const hasAuth = searchParams.get('hasAuth');
+
+        if (hasAuth !== null && hasAuth.toLowerCase() === 'true') {
+            searchParams.delete('hasAuth');
+            setSearchParams(searchParams)
+
+            getBackupMetadata();
+        } else {
+            // TODO
+        }
     });
 
     const handleChangeDataProvider = (event) => {
@@ -126,28 +141,20 @@ const Config = (props) => {
         setPasswordChanged(true);
     };
 
-    const handleSignIntoGoogle = () => {
-        signIn();
+    const handleLogIntoGoogle = () => {
+        const state = UUID.v4();
+        sessionStorage.setItem(Constants.STORAGE_AUTH_STATE, state);
+
+        window.location.href = `${import.meta.env.VITE_API_URL}/auth/google/?state=${state}`;
     };
 
     const handleBackupCocktailData = async () => {
         const recipeData = RecipeService.getRecipeData();
 
         if (dataProvider === DataProvider.GoogleDrive) {
-            if (!isSignedIn) {
-                await signIn();
-            } else {
-                const file = await GoogleAPIService.createFile(Constants.COCKTAIL_DATA_BACKUP_FILE, recipeData);
+            const response = await DataService.backupCocktailData(dataProvider, recipeData);
 
-
-
-                console.log('file: %o', file);
-            }
-
-
-
-
-
+            console.log('response: %o', response);
 
 
 
@@ -216,6 +223,18 @@ const Config = (props) => {
             <LoadingOverlay open={loading} />
 
             <Box>
+                <Typography variant='body2' className={cx(classes.recipeCount)}>Recipes:<span>{recipeCount}</span></Typography>
+            </Box>
+
+            {
+                lastChangeTimestamp &&
+                <Box className={cx(classes.lastChangedSection)}>
+                    <Typography variant='body2'>Data last changed:</Typography>
+                    <Typography variant='body2' className={cx(classes.lastChanged)}><span>{lastChangeTimestamp}</span></Typography>
+                </Box>
+            }
+
+            <Box className={cx(classes.recipeCountSection)}>
                 <FormControl>
                     <FormControlLabel
                         classes={{ root: cx(classes.textFieldLabelRoot), label: `${cx(classes.textFieldLabel)} ${cx(classes.providerLabel)}` }}
@@ -239,74 +258,67 @@ const Config = (props) => {
                 </FormControl>
             </Box>
 
-            <Box className={cx(classes.section)}>
-                <FormControl disabled={dataProvider !== DataProvider.Server}>
-                    <FormControlLabel
-                        classes={{ root: cx(classes.textFieldLabelRoot), label: cx(classes.textFieldLabel) }}
-                        labelPlacement='start'
-                        label='User name:'
-                        control={
-                            <TextField
-                                id='UserName'
-                                type='email'
-                                autoComplete='email username'
-                                margin='none'
-                                variant='outlined'
-                                name='userName'
-                                value={userName}
-                                size='small'
-                                fullWidth={true}
-                                autoCorrect='off'
-                                inputProps={{ maxLength: 50 }}
-                                onChange={handleChangeUserName}
-                            />
-                        }
-                    />
-                </FormControl>
-            </Box>
-
-            <Box className={cx(classes.section)}>
-                <FormControl disabled={dataProvider !== DataProvider.Server}>
-                    <FormControlLabel
-                        classes={{ root: cx(classes.textFieldLabelRoot), label: cx(classes.textFieldLabel) }}
-                        labelPlacement='start'
-                        label='Password:'
-                        control={
-                            <TextField
-                                id='UserName'
-                                type='password'
-                                autoComplete='current-password'
-                                margin='none'
-                                variant='outlined'
-                                name='password'
-                                value={password}
-                                size='small'
-                                fullWidth={true}
-                                autoCorrect='off'
-                                inputProps={{ maxLength: 50 }}
-                                onChange={handleChangePassword}
-                            />
-                        }
-                    />
-                </FormControl>
-            </Box>
-
-            <Box className={cx(classes.recipeCountSection)}>
-                <Typography variant='body2' className={cx(classes.recipeCount)}>Recipes:<span>{recipeCount}</span></Typography>
-            </Box>
-
             {
-                lastChangeTimestamp &&
-                <Box className={cx(classes.lastChangedSection)}>
-                    <Typography variant='body2'>Data last changed:</Typography>
-                    <Typography variant='body2' className={cx(classes.lastChanged)}><span>{lastChangeTimestamp}</span></Typography>
-                </Box>
+                dataProvider === DataProvider.Server &&
+                <>
+                    <Box className={cx(classes.section)}>
+                        <FormControl disabled={dataProvider !== DataProvider.Server}>
+                            <FormControlLabel
+                                classes={{ root: cx(classes.textFieldLabelRoot), label: cx(classes.textFieldLabel) }}
+                                labelPlacement='start'
+                                label='User name:'
+                                control={
+                                    <TextField
+                                        id='UserName'
+                                        type='email'
+                                        autoComplete='email username'
+                                        margin='none'
+                                        variant='outlined'
+                                        name='userName'
+                                        value={userName}
+                                        size='small'
+                                        fullWidth={true}
+                                        autoCorrect='off'
+                                        inputProps={{ maxLength: 50 }}
+                                        onChange={handleChangeUserName}
+                                    />
+                                }
+                            />
+                        </FormControl>
+                    </Box>
+
+                    <Box className={cx(classes.section)}>
+                        <FormControl disabled={dataProvider !== DataProvider.Server}>
+                            <FormControlLabel
+                                classes={{ root: cx(classes.textFieldLabelRoot), label: cx(classes.textFieldLabel) }}
+                                labelPlacement='start'
+                                label='Password:'
+                                control={
+                                    <TextField
+                                        id='Password'
+                                        type='password'
+                                        autoComplete='current-password'
+                                        margin='none'
+                                        variant='outlined'
+                                        name='password'
+                                        value={password}
+                                        size='small'
+                                        fullWidth={true}
+                                        autoCorrect='off'
+                                        inputProps={{ maxLength: 50 }}
+                                        onChange={handleChangePassword}
+                                    />
+                                }
+                            />
+                        </FormControl>
+                    </Box>
+                </>
             }
 
             {
                 dataProvider === DataProvider.GoogleDrive &&
                 <Box className={cx(classes.section)}>
-                    <button className="gsi-material-button" onClick={handleSignIntoGoogle}>
+                    <button className="gsi-material-button" onClick={handleLogIntoGoogle}>
                         <div className="gsi-material-button-state"></div>
                         <div className="gsi-material-button-content-wrapper">
                             <div className="gsi-material-button-icon">
@@ -330,7 +342,7 @@ const Config = (props) => {
             }
 
             {
-                (dataProvider === DataProvider.Server || (dataProvider === DataProvider.GoogleDrive && isSignedIn)) &&
+                (dataProvider === DataProvider.Server || (dataProvider === DataProvider.GoogleDrive)) &&
                 <>
                     <Box className={cx(classes.section)}>
                         <Button variant='outlined' color='primary' size='small' onClick={handleBackupCocktailData}

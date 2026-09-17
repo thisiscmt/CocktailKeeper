@@ -7,7 +7,7 @@ export const getPreferences = () => {
     if (preferencesJSON) {
         preferences = JSON.parse(preferencesJSON);
     } else {
-        preferences.defaultUnit = '0';
+        preferences.defaultUnit = '';
     }
 
     return preferences;

@@ -1,12 +1,13 @@
-import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState } from 'react';
+import { Link } from 'react-router';
 import { Box, Button } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { arrayMoveImmutable } from 'array-move';
 
-import * as RecipeService from '../../services/recipeService';
 import { Colors } from '../../services/themeService';
+import useDocumentTitle from '../../hooks/useDocumentTitle.jsx';
+import * as RecipeService from '../../services/recipeService';
 
 const useStyles = makeStyles()(() => ({
     mainContainer: {
@@ -26,10 +27,7 @@ const useStyles = makeStyles()(() => ({
 const Home = (props) => {
     const { classes, cx } = useStyles(props);
     const [ recipes, setRecipes] = useState(RecipeService.getRecipes());
-
-    useEffect(() => {
-        document.title = 'Cocktail Keeper';
-    });
+    useDocumentTitle('Cocktail Keeper');
 
     const handleDragEnd = (result) => {
         if (result && result.destination && result.destination.index > -1) {
