@@ -6,6 +6,6 @@ export const AlertSeverity = {
 };
 
 export const DataProvider = {
-    GoogleDrive: 'GoogleDrive',
-    Server: 'Server'
+    GoogleDrive: 'google_drive',
+    Server: 'server'
 };

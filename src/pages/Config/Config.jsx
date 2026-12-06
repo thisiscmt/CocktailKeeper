@@ -166,7 +166,7 @@ const Config = (props) => {
 
                 try {
                     setLoading(true);
-                    await DataService.backupCocktailData(authHeader, recipeData);
+                    await DataService.backupCocktailData(dataProvider, recipeData, authHeader);
                     localStorage.setItem(Constants.STORAGE_USER_NAME, userName);
 
                     if (passwordChanged) {

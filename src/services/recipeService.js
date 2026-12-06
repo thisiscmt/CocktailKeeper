@@ -18,6 +18,7 @@ export const buildRecipe = (data) => {
         ingredient = new Ingredient();
         ingredient.id = item.id;
         ingredient.name = item.name;
+        ingredient.substitute = item.substitute === null || item.substitute === '' ? null : item.substitute;
         ingredient.amount = item.amount;
         ingredient.fractionalAmount = item.fractionalAmount;
         ingredient.unit = item.unit;

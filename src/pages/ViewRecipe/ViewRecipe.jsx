@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router'
 import { useSwipeable } from 'react-swipeable';
-import { Button, Card, CardContent, Container, Divider, List, ListItem, ThemeProvider } from '@mui/material';
+import { Box, Button, Card, CardContent, Container, Divider, List, ListItem, ThemeProvider } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 import * as UUID from 'uuid';
 
@@ -29,10 +29,28 @@ const useStyles = makeStyles()(() => ({
     },
 
     ingredient: {
+        alignItems: 'baseline',
         fontSize: '14px',
         paddingBottom: 0,
         paddingLeft: '4px',
         paddingRight: '4px'
+    },
+
+    ingredientNameContainer: {
+        display: 'flex',
+        flexGrow: 1,
+        flexDirection: 'column'
+    },
+
+    ingredientName: {
+        display: 'flex',
+        flexDirection: 'column',
+        rowGap: '2px'
+    },
+
+    ingredientSubstitute: {
+        fontSize: '13px',
+        fontStyle: 'italic'
     },
 
     recipeDirections: {
@@ -176,7 +194,10 @@ const ViewRecipe = (props) => {
                                                         ''
                                                 }
 
-                                                <span>{ ingredient.name }</span>
+                                                <Box className={cx(classes.ingredientName)}>
+                                                    <span>{ ingredient.name }</span>
+                                                    { ingredient.substitute && <span className={cx(classes.ingredientSubstitute)}>{ `Substitute: ${ingredient.substitute}` }</span> }
+                                                </Box>
                                             </ListItem>
                                         )
                                     })
