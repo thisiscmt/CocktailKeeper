@@ -23,15 +23,21 @@ const Auth = (props) => {
     useEffect(() => {
         const getAccessToken = async () => {
             if (code && state) {
-                if (state !== sessionStorage.getItem(Constants.STORAGE_AUTH_STATE)) {
-                    sessionStorage.removeItem(Constants.STORAGE_AUTH_STATE);
+                let hasAuth;
 
-                    navigate('/config/?hasAuth=false');
-                } else {
-                    await DataService.getGoogleAccessToken(code);
-                    sessionStorage.removeItem(Constants.STORAGE_AUTH_STATE);
+                try {
+                    if (state === localStorage.getItem(Constants.STORAGE_AUTH_STATE)) {
+                        await DataService.getGoogleAccessToken(code, state);
+                        hasAuth = true;
+                    } else {
+                        hasAuth = false;
+                    }
 
-                    navigate('/config/?hasAuth=true');
+                    localStorage.removeItem(Constants.STORAGE_AUTH_STATE);
+                    navigate(`/config/?hasAuth=${hasAuth}`);
+                } catch (error) {
+                    // TODO
+                    console.log(error);
                 }
             } else {
                 navigate('/config');

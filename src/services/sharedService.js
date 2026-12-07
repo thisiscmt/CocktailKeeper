@@ -25,6 +25,40 @@ export const getCurrentDateFormatted = () => {
     return `${new Intl.DateTimeFormat(undefined, dateOptions).format(now)}`.replace(/\//g, '');
 };
 
+export const getTimestampFormatted = (timestamp) => {
+    let formattedDate = '';
+
+    if (timestamp) {
+        const parseResult = Number(timestamp);
+        let dateToFormat;
+
+        if (isNaN(parseResult)) {
+            dateToFormat = new Date(timestamp);
+
+        } else {
+            dateToFormat = new Date(parseResult);
+        }
+
+        const dateOptions = {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+        };
+
+        const timeOptions = {
+            timeZoneName: 'short',
+            hour: 'numeric',
+            minute: 'numeric',
+            hour12: true
+        };
+
+        formattedDate = `${new Intl.DateTimeFormat(undefined, dateOptions).format(dateToFormat)} at ${new Intl.DateTimeFormat(undefined, timeOptions).format(dateToFormat)}`;
+    }
+
+    return formattedDate;
+}
+
+
 export const getErrorMessage = (error) => {
     let msg = '';
 

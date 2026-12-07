@@ -24,6 +24,7 @@
         "@testing-library/user-event": "^13.5.0",
         "array-move": "^4.0.0",
         "axios": "^1.22.0",
+        "js-cookie": "^3.0.8",
         "query-string": "^9.2.2",
         "react": "^18.3.1",
         "react-dom": "^18.3.1",

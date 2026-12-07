@@ -6,6 +6,5 @@ export const STORAGE_LAST_CHANGE_TIMESTAMP = 'CK.DataLastChanged';
 export const STORAGE_PREFERENCES = 'CK.Preferences';
 export const STORAGE_AUTH_STATE = 'CK.AuthState';
 
-export const COCKTAIL_DATA_BACKUP_FILE = 'Cocktail Keeper backup.json';
-
+export const AUTH_STATE_COOKIE = 'CK_AuthState';
 export const DEMO_USER_NAME = 'demo@example.com';

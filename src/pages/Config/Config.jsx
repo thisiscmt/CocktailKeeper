@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { FormControl, FormControlLabel, TextField, Button, Box, Radio, RadioGroup, Typography } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
+import Cookies from 'js-cookie';
 import * as UUID from 'uuid';
 
 import LoadingOverlay from '../../components/LoadingOverlay/LoadingOverlay.jsx';
@@ -92,6 +93,20 @@ const useStyles = makeStyles()((theme) => ({
     providerOptions: {
         paddingBottom: '2px',
         paddingTop: '2px'
+    },
+
+    backupMetadataContainer: {
+        fontSize: '14px'
+    },
+
+    backupMetadata: {
+        display: 'flex',
+        flexDirection: 'column',
+        rowGap: '6px'
+    },
+
+    metadataLabel: {
+        fontWeight: 500
     }
 }));
 
@@ -104,28 +119,42 @@ const Config = (props) => {
     const [ dataProvider, setDataProvider ] = useState(localStorage.getItem(Constants.STORAGE_DATA_PROVIDER)
         ? localStorage.getItem(Constants.STORAGE_DATA_PROVIDER)
         : DataProvider.Server);
+    const [ backupMetadata, setBackupMetadata ] = useState(undefined);
     const [ loading, setLoading ] = useState(false);
     const [ searchParams, setSearchParams ] = useSearchParams();
+    const hasAuthStateCookie = !!Cookies.get(Constants.AUTH_STATE_COOKIE);
+
     useDocumentTitle('Config - Cocktail Keeper');
 
     useEffect(() => {
         const getBackupMetadata = async () => {
-            const metadata = await DataService.getBackupMetadata(dataProvider);
+            try {
+                setLoading(true);
+                const metadata = await DataService.getBackupMetadata(dataProvider);
 
-            console.log('metadata: %o', metadata);
+                if (metadata.files.length > 0) {
+                    setBackupMetadata(metadata.files[0]);
+                }
+            } catch (error) {
+                if (error.status && error.status === 401) {
+                    handleGoogleLogin();
+                }
+            } finally {
+                setLoading(false);
+            }
         };
 
         const hasAuth = searchParams.get('hasAuth');
 
-        if (hasAuth !== null && hasAuth.toLowerCase() === 'true') {
-            searchParams.delete('hasAuth');
-            setSearchParams(searchParams)
+        if ((hasAuth !== null && hasAuth.toLowerCase() === 'true') || (dataProvider === DataProvider.GoogleDrive && hasAuthStateCookie && !backupMetadata)) {
+            if (hasAuth !== null) {
+                searchParams.delete('hasAuth');
+                setSearchParams(searchParams)
+            }
 
             getBackupMetadata();
-        } else {
-            // TODO
         }
-    });
+    }, [dataProvider]);
 
     const handleChangeDataProvider = (event) => {
         localStorage.setItem(Constants.STORAGE_DATA_PROVIDER, event.target.value);
@@ -141,9 +170,9 @@ const Config = (props) => {
         setPasswordChanged(true);
     };
 
-    const handleLogIntoGoogle = () => {
+    const handleGoogleLogin = () => {
         const state = UUID.v4();
-        sessionStorage.setItem(Constants.STORAGE_AUTH_STATE, state);
+        localStorage.setItem(Constants.STORAGE_AUTH_STATE, state);
 
         window.location.href = `${import.meta.env.VITE_API_URL}/auth/google/?state=${state}`;
     };
@@ -151,37 +180,51 @@ const Config = (props) => {
     const handleBackupCocktailData = async () => {
         const recipeData = RecipeService.getRecipeData();
 
-        if (dataProvider === DataProvider.GoogleDrive) {
-            const response = await DataService.backupCocktailData(dataProvider, recipeData);
+        switch(dataProvider) {
+            case DataProvider.Server:
+            {
+                if (userName && password) {
+                    dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: ''} });
+                    const passwordToUse = passwordChanged ? password : localStorage.getItem(Constants.STORAGE_PASSWORD);
+                    const authHeader = 'Basic ' + window.btoa(userName + ':' + passwordToUse);
 
-            console.log('response: %o', response);
+                    try {
+                        setLoading(true);
+                        await DataService.backupCocktailData(dataProvider, recipeData, authHeader);
+                        localStorage.setItem(Constants.STORAGE_USER_NAME, userName);
 
+                        if (passwordChanged) {
+                            localStorage.setItem(Constants.STORAGE_PASSWORD, password);
+                        }
 
+                        dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: 'Cocktail data backed up successfully', severity: AlertSeverity.Success} });
+                    } catch (error) {
+                        dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: SharedService.getErrorMessage(error), severity: AlertSeverity.Error} });
+                    } finally {
+                        setLoading(false);
+                    }
+                }
+                else {
+                    dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: 'You must provide a user name and password', severity: AlertSeverity.Warning} });
+                }
 
-        } else {
-            if (userName && password) {
-                dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: ''} });
-                const passwordToUse = passwordChanged ? password : localStorage.getItem(Constants.STORAGE_PASSWORD);
-                const authHeader = 'Basic ' + window.btoa(userName + ':' + passwordToUse);
+                break;
+            }
+            case DataProvider.GoogleDrive:
+            {
+                setLoading(true);
 
                 try {
-                    setLoading(true);
-                    await DataService.backupCocktailData(dataProvider, recipeData, authHeader);
-                    localStorage.setItem(Constants.STORAGE_USER_NAME, userName);
+                    const response = await DataService.backupCocktailData(dataProvider, recipeData);
 
-                    if (passwordChanged) {
-                        localStorage.setItem(Constants.STORAGE_PASSWORD, password);
-                    }
-
-                    dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: 'Cocktail data backed up successfully', severity: AlertSeverity.Success} });
+                    setBackupMetadata(response.files[0]);
                 } catch (error) {
                     dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: SharedService.getErrorMessage(error), severity: AlertSeverity.Error} });
                 } finally {
                     setLoading(false);
                 }
-            }
-            else {
-                dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: 'You must provide a user name and password', severity: AlertSeverity.Warning} });
+
+                break;
             }
         }
     };
@@ -216,7 +259,7 @@ const Config = (props) => {
     };
 
     const recipeCount = RecipeService.getRecipeCount();
-    const lastChangeTimestamp = RecipeService.getFormattedLastChangedTimestamp();
+    const lastChangeTimestamp = SharedService.getTimestampFormatted(localStorage.getItem(Constants.STORAGE_LAST_CHANGE_TIMESTAMP));
 
     return (
         <Box className={`loadable-container ${cx(classes.mainContainer)}`}>
@@ -259,7 +302,7 @@ const Config = (props) => {
             </Box>
 
             {
-                dataProvider === DataProvider.Server &&
+                dataProvider === DataProvider.Server && !loading &&
                 <>
                     <Box className={cx(classes.section)}>
                         <FormControl disabled={dataProvider !== DataProvider.Server}>
@@ -316,33 +359,60 @@ const Config = (props) => {
             }
 
             {
-                dataProvider === DataProvider.GoogleDrive &&
-                <Box className={cx(classes.section)}>
-                    <button className="gsi-material-button" onClick={handleLogIntoGoogle}>
-                        <div className="gsi-material-button-state"></div>
-                        <div className="gsi-material-button-content-wrapper">
-                            <div className="gsi-material-button-icon">
-                                <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" xmlnsXlink="http://www.w3.org/1999/xlink" style={{ display: "block" }}>
-                                    <path fill="#EA4335"
-                                          d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
-                                    <path fill="#4285F4"
-                                          d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
-                                    <path fill="#FBBC05"
-                                          d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
-                                    <path fill="#34A853"
-                                          d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
-                                    <path fill="none" d="M0 0h48v48H0z"></path>
-                                </svg>
-                            </div>
-                            <span className="gsi-material-button-contents">Sign in with Google</span>
-                            <span style={{ display: "none" }}>Sign in with Google</span>
-                        </div>
-                    </button>
-                </Box>
+                dataProvider === DataProvider.GoogleDrive && !loading &&
+                <>
+                    {
+                        hasAuthStateCookie &&
+                        <Box className={`${cx(classes.section)} ${cx(classes.backupMetadataContainer)}`}>
+                            {
+                                backupMetadata
+                                    ?
+                                        <Box className={cx(classes.backupMetadata)}>
+                                            <Box>
+                                                <span className={cx(classes.metadataLabel)}>File name</span>:{'  '}{backupMetadata.name}
+                                            </Box>
+                                            <Box>
+                                                <span className={cx(classes.metadataLabel)}>Last updated</span>:{'  '}{SharedService.getTimestampFormatted(backupMetadata.modifiedTime)}
+                                            </Box>
+                                        </Box>
+                                    :
+                                        <Box>
+                                            No backups found.
+                                        </Box>
+                            }
+                        </Box>
+                    }
+
+                    {
+                        !hasAuthStateCookie &&
+                        <Box className={cx(classes.section)}>
+                            <button className="gsi-material-button" onClick={handleGoogleLogin}>
+                                <div className="gsi-material-button-state"></div>
+                                <div className="gsi-material-button-content-wrapper">
+                                    <div className="gsi-material-button-icon">
+                                        <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" xmlnsXlink="http://www.w3.org/1999/xlink" style={{ display: "block" }}>
+                                            <path fill="#EA4335"
+                                                  d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
+                                            <path fill="#4285F4"
+                                                  d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
+                                            <path fill="#FBBC05"
+                                                  d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
+                                            <path fill="#34A853"
+                                                  d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
+                                            <path fill="none" d="M0 0h48v48H0z"></path>
+                                        </svg>
+                                    </div>
+                                    <span className="gsi-material-button-contents">Sign in with Google</span>
+                                    <span style={{ display: "none" }}>Sign in with Google</span>
+                                </div>
+                            </button>
+                        </Box>
+                    }
+                </>
             }
 
             {
-                (dataProvider === DataProvider.Server || (dataProvider === DataProvider.GoogleDrive)) &&
+                (dataProvider === DataProvider.Server || (dataProvider === DataProvider.GoogleDrive && hasAuthStateCookie)) && !loading &&
                 <>
                     <Box className={cx(classes.section)}>
                         <Button variant='outlined' color='primary' size='small' onClick={handleBackupCocktailData}

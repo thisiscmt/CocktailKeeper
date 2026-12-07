@@ -5,6 +5,8 @@ import { makeStyles } from 'tss-react/mui';
 import { MainContext } from '../../contexts/mainContext.js';
 import { AlertSeverity } from '../../enums/enums.js';
 import * as RecipeService from '../../services/recipeService';
+import * as SharedService from '../../services/sharedService';
+import * as Constants from '../../constants/constants.js';
 
 const useStyles = makeStyles()(() => ({
     mainContainer: {
@@ -35,7 +37,7 @@ const Clean = (props) => {
         dispatch({ type: 'SET_BANNER_MESSAGE', payload: { message: `Error getting cocktail data: ${error}`, severity: AlertSeverity.Error } });
     }
 
-    const lastChangeTimestamp = RecipeService.getFormattedLastChangedTimestamp();
+    const lastChangeTimestamp = SharedService.getTimestampFormatted(localStorage.getItem(Constants.STORAGE_LAST_CHANGE_TIMESTAMP));
     const infoMsg = recipes.length === 0 ? 'No recipes found' : `Data retrieved contains ${recipes.length} recipes and was last updated ${lastChangeTimestamp}.`
 
     const handleSubmit = () => {
