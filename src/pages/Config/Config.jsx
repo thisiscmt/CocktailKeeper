@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { FormControl, FormControlLabel, TextField, Button, Box, Radio, RadioGroup, Typography } from '@mui/material';
+import {FormControl, FormControlLabel, TextField, Button, Box, Radio, RadioGroup, Typography, Card, CardContent} from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 import Cookies from 'js-cookie';
 import * as UUID from 'uuid';
@@ -25,18 +25,26 @@ const useStyles = makeStyles()((theme) => ({
         paddingTop: '16px'
     },
 
+    card: {
+        marginLeft: '10px',
+        marginRight: '10px',
+
+        '& .MuiCardContent-root': {
+            padding: '12px 8px'
+        },
+
+        '& .MuiCardContent-root:last-child': {
+            paddingBottom: '16px'
+        }
+    },
+
     section: {
         marginTop: '16px'
     },
 
     recipeCountSection: {
-        fontSize: '12px',
-        marginTop: '16px'
-    },
-
-    recipeCount: {
-        '& span': {
-            marginLeft: '8px'
+        '& p': {
+            display: 'inline-block',
         }
     },
 
@@ -66,6 +74,12 @@ const useStyles = makeStyles()((theme) => ({
         }
     },
 
+    recipeField: {
+        '& span': {
+            marginLeft: '8px',
+        }
+    },
+
     radioButtonSection: {
         marginTop: '10px'
     },
@@ -78,17 +92,14 @@ const useStyles = makeStyles()((theme) => ({
         fontSize: '14px',
         fontWeight: 500,
         marginRight: '12px',
-        minWidth: '100px',
+        minWidth: '80px',
         textAlign: 'right'
-    },
-
-    providerLabel: {
-        marginRight: '16px'
     },
 
     providerGroup: {
         '& .MuiFormControlLabel-label': {
-            fontSize: '14px'
+            fontSize: '14px',
+            textAlign: 'left'
         }
     },
 
@@ -117,7 +128,7 @@ const Config = (props) => {
         ? localStorage.getItem(Constants.STORAGE_DATA_PROVIDER)
         : DataProvider.Server);
     const [ backupMetadata, setBackupMetadata ] = useState(undefined);
-    const [ loading, setLoading ] = useState(false);
+    const [ loading, setLoading ] = useState(true);
     const [ searchParams, setSearchParams ] = useSearchParams();
     const hasAuthStateCookie = !!Cookies.get(Constants.AUTH_STATE_COOKIE);
 
@@ -134,6 +145,7 @@ const Config = (props) => {
                 }
             } catch (error) {
                 if (error.status && error.status === 401) {
+                    Cookies.remove(Constants.AUTH_STATE_COOKIE);
                     handleGoogleLogin();
                 }
             } finally {
@@ -150,7 +162,11 @@ const Config = (props) => {
             }
 
             getBackupMetadata();
+        } else {
+            setLoading(false);
         }
+
+        setLoading(false);
     }, [dataProvider]);
 
     const handleChangeDataProvider = (event) => {
@@ -262,145 +278,164 @@ const Config = (props) => {
         <Box className={`loadable-container ${cx(classes.mainContainer)}`}>
             <LoadingOverlay open={loading} />
 
-            <Typography variant='body2' className={cx(classes.recipeCount)}>Recipes:<span>{recipeCount}</span></Typography>
-            {
-                lastChangeTimestamp &&
-                <Box className={cx(classes.infoSection)}>
-                    <Typography variant='body2' className={cx(classes.infoLabel)}>Data last changed:</Typography>
-                    <Typography variant='body2' className={cx(classes.infoField)}><span>{lastChangeTimestamp}</span></Typography>
-                </Box>
-            }
-
-            <Box className={cx(classes.recipeCountSection)}>
-                <FormControl>
-                    <FormControlLabel
-                        classes={{ root: cx(classes.textFieldLabelRoot), label: `${cx(classes.textFieldLabel)} ${cx(classes.providerLabel)}` }}
-                        labelPlacement='start'
-                        label='Data Provider:'
-                        control={
-                            <RadioGroup row={true} name='Provider' value={dataProvider} className={cx(classes.providerGroup)} onChange={handleChangeDataProvider}>
-                                <FormControlLabel
-                                    value={DataProvider.Server}
-                                    label='Cocktail Keeper Server'
-                                    control={<Radio color='primary' className={cx(classes.providerOptions)} />}
-                                />
-                                <FormControlLabel
-                                    value={DataProvider.GoogleDrive}
-                                    label='Google Drive'
-                                    control={<Radio color='primary' className={cx(classes.providerOptions)} />}
-                                />
-                            </RadioGroup>
-                        }
-                    />
-                </FormControl>
-            </Box>
-
-            {
-                dataProvider === DataProvider.Server && !loading &&
-                <>
-                    <Box className={cx(classes.section)}>
-                        <FormControl disabled={dataProvider !== DataProvider.Server}>
-                            <FormControlLabel
-                                classes={{ root: cx(classes.textFieldLabelRoot), label: cx(classes.textFieldLabel) }}
-                                labelPlacement='start'
-                                label='User name:'
-                                control={
-                                    <TextField
-                                        id='UserName'
-                                        type='email'
-                                        autoComplete='email username'
-                                        margin='none'
-                                        variant='outlined'
-                                        name='userName'
-                                        value={userName}
-                                        size='small'
-                                        fullWidth={true}
-                                        autoCorrect='off'
-                                        inputProps={{ maxLength: 50 }}
-                                        onChange={handleChangeUserName}
-                                    />
-                                }
-                            />
-                        </FormControl>
+            <Card className={cx(classes.card)}>
+                <CardContent>
+                    <Box className={cx(classes.recipeCountSection)}>
+                        <Typography variant='body2' className={cx(classes.infoLabel)}>Recipes:</Typography>
+                        <Typography variant='body2' className={cx(classes.recipeField)}><span>{recipeCount}</span></Typography>
                     </Box>
 
-                    <Box className={cx(classes.section)}>
-                        <FormControl disabled={dataProvider !== DataProvider.Server}>
-                            <FormControlLabel
-                                classes={{ root: cx(classes.textFieldLabelRoot), label: cx(classes.textFieldLabel) }}
-                                labelPlacement='start'
-                                label='Password:'
-                                control={
-                                    <TextField
-                                        id='Password'
-                                        type='password'
-                                        autoComplete='current-password'
-                                        margin='none'
-                                        variant='outlined'
-                                        name='password'
-                                        value={password}
-                                        size='small'
-                                        fullWidth={true}
-                                        autoCorrect='off'
-                                        inputProps={{ maxLength: 50 }}
-                                        onChange={handleChangePassword}
-                                    />
-                                }
-                            />
-                        </FormControl>
-                    </Box>
-                </>
-            }
-
-            {
-                dataProvider === DataProvider.GoogleDrive && !loading &&
-                <>
                     {
-                        hasAuthStateCookie && backupMetadata
-                            ?
-                                <Box className={cx(classes.infoSection)}>
-                                    <Box className={cx(classes.metadataContainer)}>
-                                        <Box>
-                                            <Typography variant="body2" className={cx(classes.infoLabel)}>Backup file:</Typography>
-                                            <Typography variant="body2" className={cx(classes.infoField)}><span>{backupMetadata.name}</span></Typography>
-                                        </Box>
-                                        <Box>
-                                            <Typography variant="body2" className={cx(classes.infoLabel)}>Last updated:</Typography>
-                                            <Typography variant="body2" className={cx(classes.infoField)}><span>{SharedService.getTimestampFormatted(backupMetadata.modifiedTime)}</span></Typography>
-                                        </Box>
-                                    </Box>
-                                </Box>
-                            :
-                                <Typography variant="body2">No backups found.</Typography>
-                    }
-
-                    {
-                        !hasAuthStateCookie &&
-                        <Box className={cx(classes.section)}>
-                            <button className="gsi-material-button" onClick={handleGoogleLogin}>
-                                <div className="gsi-material-button-state"></div>
-                                <div className="gsi-material-button-content-wrapper">
-                                    <div className="gsi-material-button-icon">
-                                        <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" xmlnsXlink="http://www.w3.org/1999/xlink" style={{ display: "block" }}>
-                                            <path fill="#EA4335"
-                                                  d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
-                                            <path fill="#4285F4"
-                                                  d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
-                                            <path fill="#FBBC05"
-                                                  d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
-                                            <path fill="#34A853"
-                                                  d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
-                                            <path fill="none" d="M0 0h48v48H0z"></path>
-                                        </svg>
-                                    </div>
-                                    <span className="gsi-material-button-contents">Sign in with Google</span>
-                                    <span style={{ display: "none" }}>Sign in with Google</span>
-                                </div>
-                            </button>
+                        lastChangeTimestamp &&
+                        <Box className={cx(classes.infoSection)}>
+                            <Typography variant='body2' className={cx(classes.infoLabel)}>Data last changed:</Typography>
+                            <Typography variant='body2' className={cx(classes.infoField)}><span>{lastChangeTimestamp}</span></Typography>
                         </Box>
                     }
-                </>
-            }
+                </CardContent>
+            </Card>
+
+            <Card className={`${cx(classes.card)} ${cx(classes.section)}`}>
+                <CardContent>
+                    <Box>
+                        <FormControl>
+                            <FormControlLabel
+                                classes={{ root: cx(classes.textFieldLabelRoot), label: `${cx(classes.textFieldLabel)} ${cx(classes.providerLabel)}` }}
+                                labelPlacement='start'
+                                label='Data Provider:'
+                                control={
+                                    <RadioGroup row={true} name='Provider' value={dataProvider} className={cx(classes.providerGroup)} onChange={handleChangeDataProvider}>
+                                        <FormControlLabel
+                                            value={DataProvider.Server}
+                                            label='Cocktail Keeper Server'
+                                            control={<Radio color='primary' className={cx(classes.providerOptions)} />}
+                                        />
+                                        <FormControlLabel
+                                            value={DataProvider.GoogleDrive}
+                                            label='Google Drive'
+                                            control={<Radio color='primary' className={cx(classes.providerOptions)} />}
+                                        />
+                                    </RadioGroup>
+                                }
+                            />
+                        </FormControl>
+                    </Box>
+
+                    {
+                        dataProvider === DataProvider.Server && !loading &&
+                        <>
+                            <Box className={cx(classes.section)}>
+                                <FormControl>
+                                    <FormControlLabel
+                                        classes={{ root: cx(classes.textFieldLabelRoot), label: cx(classes.textFieldLabel) }}
+                                        labelPlacement='start'
+                                        label='User name:'
+                                        control={
+                                            <TextField
+                                                id='UserName'
+                                                type='email'
+                                                autoComplete='email username'
+                                                margin='none'
+                                                variant='outlined'
+                                                name='userName'
+                                                value={userName}
+                                                size='small'
+                                                fullWidth={true}
+                                                autoCorrect='off'
+                                                inputProps={{ maxLength: 50 }}
+                                                onChange={handleChangeUserName}
+                                            />
+                                        }
+                                    />
+                                </FormControl>
+                            </Box>
+
+                            <Box className={cx(classes.section)}>
+                                <FormControl>
+                                    <FormControlLabel
+                                        classes={{ root: cx(classes.textFieldLabelRoot), label: cx(classes.textFieldLabel) }}
+                                        labelPlacement='start'
+                                        label='Password:'
+                                        control={
+                                            <TextField
+                                                id='Password'
+                                                type='password'
+                                                autoComplete='current-password'
+                                                margin='none'
+                                                variant='outlined'
+                                                name='password'
+                                                value={password}
+                                                size='small'
+                                                fullWidth={true}
+                                                autoCorrect='off'
+                                                inputProps={{ maxLength: 50 }}
+                                                onChange={handleChangePassword}
+                                            />
+                                        }
+                                    />
+                                </FormControl>
+                            </Box>
+                        </>
+                    }
+
+                    {
+                        dataProvider === DataProvider.GoogleDrive && !loading &&
+                        <>
+                            {
+                                hasAuthStateCookie &&
+                                <>
+                                    {
+                                        backupMetadata
+                                            ?
+                                            <Box className={cx(classes.infoSection)}>
+                                                <Box className={cx(classes.metadataContainer)}>
+                                                    <Box>
+                                                        <Typography variant="body2" className={cx(classes.infoLabel)}>Backup file:</Typography>
+                                                        <Typography variant="body2" className={cx(classes.infoField)}><span>{backupMetadata.name}</span></Typography>
+                                                    </Box>
+                                                    <Box>
+                                                        <Typography variant="body2" className={cx(classes.infoLabel)}>Last updated:</Typography>
+                                                        <Typography variant="body2" className={cx(classes.infoField)}><span>{SharedService.getTimestampFormatted(backupMetadata.modifiedTime)}</span></Typography>
+                                                    </Box>
+                                                </Box>
+                                            </Box>
+                                            :
+                                            <Box className={cx(classes.infoSection)}>
+                                                <Typography variant="body2">No backups found.</Typography>
+                                            </Box>
+                                    }
+                                </>
+                            }
+
+                            {
+                                !hasAuthStateCookie &&
+                                <Box className={cx(classes.section)}>
+                                    <button className="gsi-material-button" onClick={handleGoogleLogin}>
+                                        <div className="gsi-material-button-state"></div>
+                                        <div className="gsi-material-button-content-wrapper">
+                                            <div className="gsi-material-button-icon">
+                                                <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" xmlnsXlink="http://www.w3.org/1999/xlink" style={{ display: "block" }}>
+                                                    <path fill="#EA4335"
+                                                          d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
+                                                    <path fill="#4285F4"
+                                                          d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
+                                                    <path fill="#FBBC05"
+                                                          d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
+                                                    <path fill="#34A853"
+                                                          d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
+                                                    <path fill="none" d="M0 0h48v48H0z"></path>
+                                                </svg>
+                                            </div>
+                                            <span className="gsi-material-button-contents">Sign in with Google</span>
+                                            <span style={{ display: "none" }}>Sign in with Google</span>
+                                        </div>
+                                    </button>
+                                </Box>
+                            }
+                        </>
+                    }
+                </CardContent>
+            </Card>
 
             {
                 (dataProvider === DataProvider.Server || (dataProvider === DataProvider.GoogleDrive && hasAuthStateCookie)) && !loading &&
