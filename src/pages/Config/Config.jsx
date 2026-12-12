@@ -40,9 +40,8 @@ const useStyles = makeStyles()((theme) => ({
         }
     },
 
-    lastChangedSection: {
-        fontSize: '12px',
-        marginTop: '4px',
+    infoSection: {
+        marginTop: '16px',
 
         '& p': {
             display: 'inline-block',
@@ -53,14 +52,17 @@ const useStyles = makeStyles()((theme) => ({
         }
     },
 
-    lastChanged: {
-        '& span': {
-            marginLeft: '8px'
-        },
+    infoLabel: {
+        fontWeight: 500
+    },
 
-        [theme.breakpoints.down(450)]: {
-            marginLeft: 0,
-            marginTop: '4px'
+    infoField: {
+        '& span': {
+            marginLeft: '8px',
+
+            [theme.breakpoints.down(450)]: {
+                marginLeft: 0
+            }
         }
     },
 
@@ -95,18 +97,13 @@ const useStyles = makeStyles()((theme) => ({
         paddingTop: '2px'
     },
 
-    backupMetadataContainer: {
-        fontSize: '14px'
-    },
-
-    backupMetadata: {
+    metadataContainer: {
         display: 'flex',
         flexDirection: 'column',
-        rowGap: '6px'
-    },
 
-    metadataLabel: {
-        fontWeight: 500
+        [theme.breakpoints.down(450)]: {
+            rowGap: '6px'
+        }
     }
 }));
 
@@ -265,15 +262,12 @@ const Config = (props) => {
         <Box className={`loadable-container ${cx(classes.mainContainer)}`}>
             <LoadingOverlay open={loading} />
 
-            <Box>
-                <Typography variant='body2' className={cx(classes.recipeCount)}>Recipes:<span>{recipeCount}</span></Typography>
-            </Box>
-
+            <Typography variant='body2' className={cx(classes.recipeCount)}>Recipes:<span>{recipeCount}</span></Typography>
             {
                 lastChangeTimestamp &&
-                <Box className={cx(classes.lastChangedSection)}>
-                    <Typography variant='body2'>Data last changed:</Typography>
-                    <Typography variant='body2' className={cx(classes.lastChanged)}><span>{lastChangeTimestamp}</span></Typography>
+                <Box className={cx(classes.infoSection)}>
+                    <Typography variant='body2' className={cx(classes.infoLabel)}>Data last changed:</Typography>
+                    <Typography variant='body2' className={cx(classes.infoField)}><span>{lastChangeTimestamp}</span></Typography>
                 </Box>
             }
 
@@ -362,25 +356,22 @@ const Config = (props) => {
                 dataProvider === DataProvider.GoogleDrive && !loading &&
                 <>
                     {
-                        hasAuthStateCookie &&
-                        <Box className={`${cx(classes.section)} ${cx(classes.backupMetadataContainer)}`}>
-                            {
-                                backupMetadata
-                                    ?
-                                        <Box className={cx(classes.backupMetadata)}>
-                                            <Box>
-                                                <span className={cx(classes.metadataLabel)}>File name</span>:{'  '}{backupMetadata.name}
-                                            </Box>
-                                            <Box>
-                                                <span className={cx(classes.metadataLabel)}>Last updated</span>:{'  '}{SharedService.getTimestampFormatted(backupMetadata.modifiedTime)}
-                                            </Box>
-                                        </Box>
-                                    :
+                        hasAuthStateCookie && backupMetadata
+                            ?
+                                <Box className={cx(classes.infoSection)}>
+                                    <Box className={cx(classes.metadataContainer)}>
                                         <Box>
-                                            No backups found.
+                                            <Typography variant="body2" className={cx(classes.infoLabel)}>Backup file:</Typography>
+                                            <Typography variant="body2" className={cx(classes.infoField)}><span>{backupMetadata.name}</span></Typography>
                                         </Box>
-                            }
-                        </Box>
+                                        <Box>
+                                            <Typography variant="body2" className={cx(classes.infoLabel)}>Last updated:</Typography>
+                                            <Typography variant="body2" className={cx(classes.infoField)}><span>{SharedService.getTimestampFormatted(backupMetadata.modifiedTime)}</span></Typography>
+                                        </Box>
+                                    </Box>
+                                </Box>
+                            :
+                                <Typography variant="body2">No backups found.</Typography>
                     }
 
                     {

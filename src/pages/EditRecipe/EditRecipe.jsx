@@ -1,7 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { Box, Button, Container, Divider, List, ListItem, ThemeProvider, TextField, IconButton, InputAdornment } from '@mui/material';
-import { AddCircleOutlineRounded, SwapVerticalCircleOutlined, DeleteOutlineOutlined } from '@mui/icons-material';
+import {
+    Box,
+    Button,
+    Container,
+    Divider,
+    List,
+    ListItem,
+    ThemeProvider,
+    TextField,
+    IconButton,
+    InputAdornment,
+    FormControl,
+    FormControlLabel
+} from '@mui/material';
+import { AddCircleOutlineRounded, SwapVerticalCircleOutlined, DeleteOutlineOutlined, ThumbUpOffAltOutlined } from '@mui/icons-material';
 import { makeStyles } from 'tss-react/mui';
 
 import QtyModal from '../../components/QtyModal/QtyModal.jsx';
@@ -56,7 +69,21 @@ const useStyles = makeStyles()(() => ({
         marginTop: '5px'
     },
 
-    ingredientSubstitute: {
+    ingredientAltField: {
+        width: '100%',
+
+        '& .MuiFormControlLabel-root': {
+            marginLeft: 0,
+            marginRight: 'initial'
+        }
+    },
+
+    ingredientAltLabel: {
+        fontStyle: 'italic',
+        width: '120px',
+    },
+
+    ingredientAltInput: {
         marginTop: '5px',
         width: '100%'
     },
@@ -173,6 +200,7 @@ const EditRecipe = (props) => {
 
             ingredient.id = newRecipe.ingredients[ingredientIndex].id;
             ingredient.name = newRecipe.ingredients[ingredientIndex].name;
+            ingredient.preferred = newRecipe.ingredients[ingredientIndex].preferred;
             ingredient.substitute = newRecipe.ingredients[ingredientIndex].substitute;
             ingredient.amount = qtyData.amount;
             ingredient.fractionalAmount = qtyData.fractionalAmount;
@@ -204,6 +232,42 @@ const EditRecipe = (props) => {
 
         if (ingredientIndex > -1) {
             newRecipe.ingredients.splice(ingredientIndex, 1);
+            setRecipe(newRecipe);
+        }
+    };
+
+    const handleAddPreferredIngredient = (id) => {
+        const newRecipe = RecipeService.buildRecipe(recipe);
+        const ingredientIndex = newRecipe.ingredients.findIndex(item => {
+            return item.id === id;
+        });
+
+        if (ingredientIndex > -1) {
+            newRecipe.ingredients[ingredientIndex].preferred = '';
+            setRecipe(newRecipe);
+        }
+    };
+
+    const handleChangePreferredIngredientName = (id, name) => {
+        const newRecipe = RecipeService.buildRecipe(recipe);
+        const ingredientIndex = newRecipe.ingredients.findIndex(item => {
+            return item.id === id;
+        });
+
+        if (ingredientIndex > -1) {
+            newRecipe.ingredients[ingredientIndex].preferred = name;
+            setRecipe(newRecipe);
+        }
+    };
+
+    const handleDeletePreferredIngredient = (id) => {
+        const newRecipe = RecipeService.buildRecipe(recipe);
+        const ingredientIndex = newRecipe.ingredients.findIndex(item => {
+            return item.id === id;
+        });
+
+        if (ingredientIndex > -1) {
+            newRecipe.ingredients[ingredientIndex].preferred = undefined;
             setRecipe(newRecipe);
         }
     };
@@ -379,7 +443,16 @@ const EditRecipe = (props) => {
                                                         }
                                                         InputProps={{
                                                             endAdornment:
-                                                                <InputAdornment position='end'>
+                                                                <InputAdornment position='end' style={{ marginLeft: 0}}>
+                                                                    <IconButton
+                                                                        aria-label='add preferred ingredient'
+                                                                        edge='end'
+                                                                        onClick={() => {
+                                                                            handleAddPreferredIngredient(ingredient.id);}
+                                                                        }
+                                                                    >
+                                                                        <ThumbUpOffAltOutlined color='primary' fontSize='small' />
+                                                                    </IconButton>
                                                                     <IconButton
                                                                         aria-label='add substitute ingredient'
                                                                         edge='end'
@@ -387,44 +460,93 @@ const EditRecipe = (props) => {
                                                                             handleAddSubstituteIngredient(ingredient.id);}
                                                                         }
                                                                     >
-                                                                        <SwapVerticalCircleOutlined color='primary' />
+                                                                        <SwapVerticalCircleOutlined color='primary' fontSize='small' />
                                                                     </IconButton>
                                                                 </InputAdornment>
                                                         }}
                                                     />
 
                                                     {
+                                                        ingredient.preferred !== undefined &&
+                                                        <>
+                                                            <FormControl className={cx(classes.ingredientAltField)}>
+                                                                <FormControlLabel
+                                                                    labelPlacement='start'
+                                                                    label='Preferred:'
+                                                                    classes={{ label: classes.ingredientAltLabel }}
+                                                                    control={
+                                                                        <TextField
+                                                                            className={cx(classes.ingredientAltInput)}
+                                                                            placeholder='Preferred'
+                                                                            margin='dense'
+                                                                            variant='outlined'
+                                                                            name='preferred'
+                                                                            value={ingredient.preferred}
+                                                                            size='small'
+                                                                            onChange={(event) => {
+                                                                                handleChangePreferredIngredientName(ingredient.id, event.target.value);}
+                                                                            }
+                                                                            InputProps={{
+                                                                                endAdornment:
+                                                                                    <InputAdornment position='end'>
+                                                                                        <IconButton
+                                                                                            aria-label='delete preferred ingredient'
+                                                                                            edge='end'
+                                                                                            onClick={() => {
+                                                                                                handleDeletePreferredIngredient(ingredient.id);}
+                                                                                            }
+
+                                                                                        >
+                                                                                            <DeleteOutlineOutlined color='primary' fontSize='small' />
+                                                                                        </IconButton>
+                                                                                    </InputAdornment>
+                                                                            }}
+                                                                        />
+                                                                    }
+                                                                />
+                                                            </FormControl>
+                                                        </>
+                                                    }
+
+                                                    {
                                                         ingredient.substitute !== undefined &&
                                                         <>
-                                                            <Box style={{ display: 'flex', flexWrap: 'wrap' }}>
-                                                                <TextField
-                                                                    className={cx(classes.ingredientSubstitute)}
-                                                                    placeholder='Substitute'
-                                                                    margin='dense'
-                                                                    variant='outlined'
-                                                                    name='substitute'
-                                                                    value={ingredient.substitute}
-                                                                    size='small'
-                                                                    onChange={(event) => {
-                                                                        handleChangeSubstituteIngredientName(ingredient.id, event.target.value);}
-                                                                    }
-                                                                    InputProps={{
-                                                                        endAdornment:
-                                                                            <InputAdornment position='end'>
-                                                                                <IconButton
-                                                                                    aria-label='delete substitute ingredient'
-                                                                                    edge='end'
-                                                                                    onClick={() => {
-                                                                                        handleDeleteSubstituteIngredient(ingredient.id);}
-                                                                                    }
+                                                            <FormControl className={cx(classes.ingredientAltField)}>
+                                                                <FormControlLabel
+                                                                    labelPlacement='start'
+                                                                    label='Substitute:'
+                                                                    classes={{ label: classes.ingredientAltLabel }}
+                                                                    control={
+                                                                        <TextField
+                                                                            className={cx(classes.ingredientAltInput)}
+                                                                            placeholder='Substitute'
+                                                                            margin='dense'
+                                                                            variant='outlined'
+                                                                            name='substitute'
+                                                                            value={ingredient.substitute}
+                                                                            size='small'
+                                                                            onChange={(event) => {
+                                                                                handleChangeSubstituteIngredientName(ingredient.id, event.target.value);}
+                                                                            }
+                                                                            InputProps={{
+                                                                                endAdornment:
+                                                                                    <InputAdornment position='end'>
+                                                                                        <IconButton
+                                                                                            aria-label='delete substitute ingredient'
+                                                                                            edge='end'
+                                                                                            onClick={() => {
+                                                                                                handleDeleteSubstituteIngredient(ingredient.id);}
+                                                                                            }
 
-                                                                                >
-                                                                                    <DeleteOutlineOutlined color='primary' />
-                                                                                </IconButton>
-                                                                            </InputAdornment>
-                                                                    }}
+                                                                                        >
+                                                                                            <DeleteOutlineOutlined color='primary' fontSize='small' />
+                                                                                        </IconButton>
+                                                                                    </InputAdornment>
+                                                                            }}
+                                                                        />
+                                                                    }
                                                                 />
-                                                            </Box>
+                                                            </FormControl>
                                                         </>
                                                     }
                                                 </Box>

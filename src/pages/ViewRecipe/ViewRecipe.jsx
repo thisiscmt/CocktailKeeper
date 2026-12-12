@@ -25,7 +25,7 @@ const useStyles = makeStyles()(() => ({
     },
 
     recipeName: {
-        fontSize: '18px'
+        fontSize: '20px'
     },
 
     ingredient: {
@@ -48,7 +48,7 @@ const useStyles = makeStyles()(() => ({
         rowGap: '2px'
     },
 
-    ingredientSubstitute: {
+    ingredientAlt: {
         fontSize: '13px',
         fontStyle: 'italic'
     },
@@ -196,7 +196,8 @@ const ViewRecipe = (props) => {
 
                                                 <Box className={cx(classes.ingredientName)}>
                                                     <span>{ ingredient.name }</span>
-                                                    { ingredient.substitute && <span className={cx(classes.ingredientSubstitute)}>{ `Substitute: ${ingredient.substitute}` }</span> }
+                                                    { ingredient.preferred && <span className={cx(classes.ingredientAlt)}>{ `Preferred: ${ingredient.preferred}` }</span> }
+                                                    { ingredient.substitute && <span className={cx(classes.ingredientAlt)}>{ `Substitute: ${ingredient.substitute}` }</span> }
                                                 </Box>
                                             </ListItem>
                                         )

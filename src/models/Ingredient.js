@@ -6,6 +6,7 @@ class Ingredient {
         this.fractionalAmount = '0';
         this.unit = '0';
         this.qtyDesc = '';
+        this.preferred = undefined;
         this.substitute = undefined;
     }
 
