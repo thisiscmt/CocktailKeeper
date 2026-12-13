@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router';
 import {FormControl, FormControlLabel, TextField, Button, Box, Radio, RadioGroup, Typography, Card, CardContent} from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 import Cookies from 'js-cookie';
+import { filesize } from 'filesize';
 import * as UUID from 'uuid';
 
 import LoadingOverlay from '../../components/LoadingOverlay/LoadingOverlay.jsx';
@@ -136,13 +137,15 @@ const Config = (props) => {
 
     useEffect(() => {
         const getBackupMetadata = async () => {
+            if (dataProvider === DataProvider.Server && !userName && !password) {
+                return;
+            }
+
             try {
                 setLoading(true);
-                const metadata = await DataService.getBackupMetadata(dataProvider);
+                const response = await DataService.getBackupMetadata(dataProvider, getAuthHeader());
 
-                if (metadata.files.length > 0) {
-                    setBackupMetadata(metadata.files[0]);
-                }
+                setBackupMetadata(response);
             } catch (error) {
                 if (error.status && error.status === 401) {
                     Cookies.remove(Constants.AUTH_STATE_COOKIE);
@@ -153,9 +156,9 @@ const Config = (props) => {
             }
         };
 
-        const hasAuth = searchParams.get('hasAuth');
+        if (!backupMetadata) {
+            const hasAuth = searchParams.get('hasAuth');
 
-        if ((hasAuth !== null && hasAuth.toLowerCase() === 'true') || (dataProvider === DataProvider.GoogleDrive && hasAuthStateCookie && !backupMetadata)) {
             if (hasAuth !== null) {
                 searchParams.delete('hasAuth');
                 setSearchParams(searchParams)
@@ -168,6 +171,11 @@ const Config = (props) => {
 
         setLoading(false);
     }, [dataProvider]);
+
+    const getAuthHeader = () => {
+        const passwordToUse = passwordChanged ? password : localStorage.getItem(Constants.STORAGE_PASSWORD);
+        return 'Basic ' + window.btoa(userName + ':' + passwordToUse);
+    };
 
     const handleChangeDataProvider = (event) => {
         localStorage.setItem(Constants.STORAGE_DATA_PROVIDER, event.target.value);
@@ -198,12 +206,10 @@ const Config = (props) => {
             {
                 if (userName && password) {
                     dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: ''} });
-                    const passwordToUse = passwordChanged ? password : localStorage.getItem(Constants.STORAGE_PASSWORD);
-                    const authHeader = 'Basic ' + window.btoa(userName + ':' + passwordToUse);
 
                     try {
                         setLoading(true);
-                        await DataService.backupCocktailData(dataProvider, recipeData, authHeader);
+                        await DataService.backupCocktailData(dataProvider, recipeData, getAuthHeader());
                         localStorage.setItem(Constants.STORAGE_USER_NAME, userName);
 
                         if (passwordChanged) {
@@ -245,13 +251,11 @@ const Config = (props) => {
     const handleRestoreCocktailData = async () => {
         if (userName && password) {
             dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: ''} });
-            const passwordToUse = passwordChanged ? password : localStorage.getItem(Constants.STORAGE_PASSWORD);
-            const authHeader = 'Basic ' + window.btoa(userName + ':' + passwordToUse);
 
             try {
                 setLoading(true);
 
-                const recipeData = await DataService.restoreCocktailData(authHeader);
+                const recipeData = await DataService.restoreCocktailData(getAuthHeader());
                 localStorage.setItem(Constants.STORAGE_USER_NAME, userName);
 
                 if (passwordChanged) {
@@ -396,6 +400,12 @@ const Config = (props) => {
                                                     <Box>
                                                         <Typography variant="body2" className={cx(classes.infoLabel)}>Last updated:</Typography>
                                                         <Typography variant="body2" className={cx(classes.infoField)}><span>{SharedService.getTimestampFormatted(backupMetadata.modifiedTime)}</span></Typography>
+                                                    </Box>
+                                                    <Box>
+                                                        <Typography variant="body2" className={cx(classes.infoLabel)}>Size:</Typography>
+                                                        <Typography variant="body2" className={cx(classes.infoField)}>
+                                                            <span>{filesize(backupMetadata.size, { base: 2, standard: 'iec', round: 1 }).toString().replace('i', '')}</span>
+                                                        </Typography>
                                                     </Box>
                                                 </Box>
                                             </Box>
