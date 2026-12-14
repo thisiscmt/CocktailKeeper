@@ -86,7 +86,8 @@ const useStyles = makeStyles()((theme) => ({
     },
 
     textFieldLabelRoot: {
-        marginRight: '16px'
+        marginLeft: '8px',
+        marginRight: '8px'
     },
 
     textFieldLabel: {
@@ -128,7 +129,10 @@ const Config = (props) => {
     const [ dataProvider, setDataProvider ] = useState(localStorage.getItem(Constants.STORAGE_DATA_PROVIDER)
         ? localStorage.getItem(Constants.STORAGE_DATA_PROVIDER)
         : DataProvider.Server);
-    const [ backupMetadata, setBackupMetadata ] = useState(undefined);
+    const [ backupMetadata, setBackupMetadata ] = useState({
+        [DataProvider.Server]: undefined,
+        [DataProvider.GoogleDrive]: undefined
+    });
     const [ loading, setLoading ] = useState(true);
     const [ searchParams, setSearchParams ] = useSearchParams();
     const hasAuthStateCookie = !!Cookies.get(Constants.AUTH_STATE_COOKIE);
@@ -145,18 +149,17 @@ const Config = (props) => {
                 setLoading(true);
                 const response = await DataService.getBackupMetadata(dataProvider, getAuthHeader());
 
-                setBackupMetadata(response);
+                setBackupMetadata({ ...backupMetadata, [dataProvider]: response });
             } catch (error) {
                 if (error.status && error.status === 401) {
                     Cookies.remove(Constants.AUTH_STATE_COOKIE);
-                    handleGoogleLogin();
                 }
             } finally {
                 setLoading(false);
             }
         };
 
-        if (!backupMetadata) {
+        if (!backupMetadata[dataProvider]) {
             const hasAuth = searchParams.get('hasAuth');
 
             if (hasAuth !== null) {
@@ -168,8 +171,6 @@ const Config = (props) => {
         } else {
             setLoading(false);
         }
-
-        setLoading(false);
     }, [dataProvider]);
 
     const getAuthHeader = () => {
@@ -209,7 +210,9 @@ const Config = (props) => {
 
                     try {
                         setLoading(true);
-                        await DataService.backupCocktailData(dataProvider, recipeData, getAuthHeader());
+                        const response = await DataService.backupCocktailData(dataProvider, recipeData, getAuthHeader());
+
+                        setBackupMetadata({ ...backupMetadata, [dataProvider]: response });
                         localStorage.setItem(Constants.STORAGE_USER_NAME, userName);
 
                         if (passwordChanged) {
@@ -235,8 +238,7 @@ const Config = (props) => {
 
                 try {
                     const response = await DataService.backupCocktailData(dataProvider, recipeData);
-
-                    setBackupMetadata(response.files[0]);
+                    setBackupMetadata({ ...backupMetadata, [dataProvider]: response });
                 } catch (error) {
                     dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: SharedService.getErrorMessage(error), severity: AlertSeverity.Error} });
                 } finally {
@@ -383,42 +385,42 @@ const Config = (props) => {
                     }
 
                     {
-                        dataProvider === DataProvider.GoogleDrive && !loading &&
+                        !loading &&
                         <>
                             {
-                                hasAuthStateCookie &&
+                                (dataProvider === DataProvider.Server || (dataProvider === DataProvider.GoogleDrive && hasAuthStateCookie)) &&
                                 <>
                                     {
-                                        backupMetadata
+                                        backupMetadata[dataProvider]
                                             ?
-                                            <Box className={cx(classes.infoSection)}>
-                                                <Box className={cx(classes.metadataContainer)}>
-                                                    <Box>
-                                                        <Typography variant="body2" className={cx(classes.infoLabel)}>Backup file:</Typography>
-                                                        <Typography variant="body2" className={cx(classes.infoField)}><span>{backupMetadata.name}</span></Typography>
-                                                    </Box>
-                                                    <Box>
-                                                        <Typography variant="body2" className={cx(classes.infoLabel)}>Last updated:</Typography>
-                                                        <Typography variant="body2" className={cx(classes.infoField)}><span>{SharedService.getTimestampFormatted(backupMetadata.modifiedTime)}</span></Typography>
-                                                    </Box>
-                                                    <Box>
-                                                        <Typography variant="body2" className={cx(classes.infoLabel)}>Size:</Typography>
-                                                        <Typography variant="body2" className={cx(classes.infoField)}>
-                                                            <span>{filesize(backupMetadata.size, { base: 2, standard: 'iec', round: 1 }).toString().replace('i', '')}</span>
-                                                        </Typography>
+                                                <Box className={cx(classes.infoSection)}>
+                                                    <Box className={cx(classes.metadataContainer)}>
+                                                        <Box>
+                                                            <Typography variant="body2" className={cx(classes.infoLabel)}>Backup file:</Typography>
+                                                            <Typography variant="body2" className={cx(classes.infoField)}><span>{backupMetadata[dataProvider].name}</span></Typography>
+                                                        </Box>
+                                                        <Box>
+                                                            <Typography variant="body2" className={cx(classes.infoLabel)}>Last updated:</Typography>
+                                                            <Typography variant="body2" className={cx(classes.infoField)}><span>{SharedService.getTimestampFormatted(backupMetadata[dataProvider].modifiedTime)}</span></Typography>
+                                                        </Box>
+                                                        <Box>
+                                                            <Typography variant="body2" className={cx(classes.infoLabel)}>Size:</Typography>
+                                                            <Typography variant="body2" className={cx(classes.infoField)}>
+                                                                <span>{filesize(backupMetadata[dataProvider].size, { base: 2, standard: 'iec', round: 1 }).toString().replace('i', '')}</span>
+                                                            </Typography>
+                                                        </Box>
                                                     </Box>
                                                 </Box>
-                                            </Box>
                                             :
-                                            <Box className={cx(classes.infoSection)}>
-                                                <Typography variant="body2">No backups found.</Typography>
-                                            </Box>
+                                                <Box className={cx(classes.infoSection)}>
+                                                    <Typography variant="body2">No backup found.</Typography>
+                                                </Box>
                                     }
                                 </>
                             }
 
                             {
-                                !hasAuthStateCookie &&
+                                dataProvider === DataProvider.GoogleDrive && !hasAuthStateCookie &&
                                 <Box className={cx(classes.section)}>
                                     <button className="gsi-material-button" onClick={handleGoogleLogin}>
                                         <div className="gsi-material-button-state"></div>
