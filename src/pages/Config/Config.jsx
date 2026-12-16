@@ -128,7 +128,7 @@ const Config = (props) => {
     const [ passwordChanged, setPasswordChanged ] = useState(false);
     const [ dataProvider, setDataProvider ] = useState(localStorage.getItem(Constants.STORAGE_DATA_PROVIDER)
         ? localStorage.getItem(Constants.STORAGE_DATA_PROVIDER)
-        : DataProvider.Server);
+        : DataProvider.GoogleDrive);
     const [ backupMetadata, setBackupMetadata ] = useState({
         [DataProvider.Server]: undefined,
         [DataProvider.GoogleDrive]: undefined
@@ -165,8 +165,14 @@ const Config = (props) => {
             if (hasAuth !== null) {
                 searchParams.delete('hasAuth');
                 setSearchParams(searchParams)
+
+                if (hasAuth === 'false') {
+                    dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: 'Error authenticating Google account, please retry', severity: AlertSeverity.Error} });
+                    return;
+                }
             }
 
+            dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: ''} });
             getBackupMetadata();
         } else {
             setLoading(false);
@@ -197,6 +203,15 @@ const Config = (props) => {
         localStorage.setItem(Constants.STORAGE_AUTH_STATE, state);
 
         window.location.href = `${import.meta.env.VITE_API_URL}/auth/google/?state=${state}`;
+    };
+
+    const handleGoogleLogout = async () => {
+        try {
+            await DataService.logOutOfGoogle();
+            setBackupMetadata({...backupMetadata, [DataProvider.GoogleDrive]: undefined });
+        } catch (error) {
+            dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: SharedService.getErrorMessage(error), severity: AlertSeverity.Error} });
+        }
     };
 
     const handleBackupCocktailData = async () => {
@@ -312,13 +327,13 @@ const Config = (props) => {
                                 control={
                                     <RadioGroup row={true} name='Provider' value={dataProvider} className={cx(classes.providerGroup)} onChange={handleChangeDataProvider}>
                                         <FormControlLabel
-                                            value={DataProvider.Server}
-                                            label='Cocktail Keeper Server'
+                                            value={DataProvider.GoogleDrive}
+                                            label='Google Drive'
                                             control={<Radio color='primary' className={cx(classes.providerOptions)} />}
                                         />
                                         <FormControlLabel
-                                            value={DataProvider.GoogleDrive}
-                                            label='Google Drive'
+                                            value={DataProvider.Server}
+                                            label='Cocktail Keeper Server'
                                             control={<Radio color='primary' className={cx(classes.providerOptions)} />}
                                         />
                                     </RadioGroup>
@@ -391,30 +406,43 @@ const Config = (props) => {
                                 (dataProvider === DataProvider.Server || (dataProvider === DataProvider.GoogleDrive && hasAuthStateCookie)) &&
                                 <>
                                     {
-                                        backupMetadata[dataProvider]
-                                            ?
-                                                <Box className={cx(classes.infoSection)}>
-                                                    <Box className={cx(classes.metadataContainer)}>
-                                                        <Box>
-                                                            <Typography variant="body2" className={cx(classes.infoLabel)}>Backup file:</Typography>
-                                                            <Typography variant="body2" className={cx(classes.infoField)}><span>{backupMetadata[dataProvider].name}</span></Typography>
-                                                        </Box>
-                                                        <Box>
-                                                            <Typography variant="body2" className={cx(classes.infoLabel)}>Last updated:</Typography>
-                                                            <Typography variant="body2" className={cx(classes.infoField)}><span>{SharedService.getTimestampFormatted(backupMetadata[dataProvider].modifiedTime)}</span></Typography>
-                                                        </Box>
-                                                        <Box>
-                                                            <Typography variant="body2" className={cx(classes.infoLabel)}>Size:</Typography>
-                                                            <Typography variant="body2" className={cx(classes.infoField)}>
-                                                                <span>{filesize(backupMetadata[dataProvider].size, { base: 2, standard: 'iec', round: 1 }).toString().replace('i', '')}</span>
-                                                            </Typography>
+                                        <>
+                                            {
+                                                backupMetadata[dataProvider]
+                                                    ?
+                                                    <Box className={cx(classes.infoSection)}>
+                                                        <Box className={cx(classes.metadataContainer)}>
+                                                            <Box>
+                                                                <Typography variant="body2" className={cx(classes.infoLabel)}>Backup file:</Typography>
+                                                                <Typography variant="body2" className={cx(classes.infoField)}><span>{backupMetadata[dataProvider].name}</span></Typography>
+                                                            </Box>
+                                                            <Box>
+                                                                <Typography variant="body2" className={cx(classes.infoLabel)}>Last updated:</Typography>
+                                                                <Typography variant="body2" className={cx(classes.infoField)}><span>{SharedService.getTimestampFormatted(backupMetadata[dataProvider].modifiedTime)}</span></Typography>
+                                                            </Box>
+                                                            <Box>
+                                                                <Typography variant="body2" className={cx(classes.infoLabel)}>Size:</Typography>
+                                                                <Typography variant="body2" className={cx(classes.infoField)}>
+                                                                    <span>{filesize(backupMetadata[dataProvider].size, { base: 2, standard: 'iec', round: 1 }).toString().replace('i', '')}</span>
+                                                                </Typography>
+                                                            </Box>
                                                         </Box>
                                                     </Box>
+                                                    :
+                                                    <Box className={cx(classes.infoSection)}>
+                                                        <Typography variant="body2">No backup found.</Typography>
+                                                    </Box>
+                                            }
+
+                                            {
+                                                dataProvider === DataProvider.GoogleDrive &&
+                                                <Box className={cx(classes.section)}>
+                                                    <Button variant='outlined' color='secondary' size='small' onClick={handleGoogleLogout}>
+                                                        Log out of Google
+                                                    </Button>
                                                 </Box>
-                                            :
-                                                <Box className={cx(classes.infoSection)}>
-                                                    <Typography variant="body2">No backup found.</Typography>
-                                                </Box>
+                                            }
+                                        </>
                                     }
                                 </>
                             }

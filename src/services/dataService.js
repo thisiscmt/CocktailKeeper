@@ -65,3 +65,14 @@ export const getGoogleAccessToken = async (code, state) => {
 
     await Axios.post(`${import.meta.env.VITE_API_URL}/auth/google/token`, { code, state }, config);
 };
+
+export const logOutOfGoogle = async () => {
+    const config = {
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        withCredentials: true
+    };
+
+    await Axios.post(`${import.meta.env.VITE_API_URL}/auth/google/logout`, undefined, config);
+};

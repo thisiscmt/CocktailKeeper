@@ -36,8 +36,7 @@ const Auth = (props) => {
                     localStorage.removeItem(Constants.STORAGE_AUTH_STATE);
                     navigate(`/config/?hasAuth=${hasAuth}`);
                 } catch (error) {
-                    // TODO
-                    console.log(error);
+                    navigate('/config/?hasAuth=false');
                 }
             } else {
                 navigate('/config');
