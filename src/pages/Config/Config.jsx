@@ -151,9 +151,7 @@ const Config = (props) => {
 
                 setBackupMetadata({ ...backupMetadata, [dataProvider]: response });
             } catch (error) {
-                if (error.status && error.status === 401) {
-                    Cookies.remove(Constants.AUTH_STATE_COOKIE);
-                }
+                // TODO
             } finally {
                 setLoading(false);
             }
