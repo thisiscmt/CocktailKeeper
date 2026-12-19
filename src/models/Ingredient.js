@@ -28,8 +28,12 @@ class Ingredient {
         if (this.unit !== '0' && updatedQtyDesc) {
             const numericalAmount = parseInt(this.amount);
 
-            if (this.unit === 'dash' && (numericalAmount > 1  || (numericalAmount === 1 && this.fractionalAmount !== '0'))) {
-                updatedQtyDesc += ' dashes';
+            if ((this.unit === 'dash' || this.unit === 'drop') && (numericalAmount > 1  || (numericalAmount === 1 && this.fractionalAmount !== '0'))) {
+                if (this.unit === 'drop') {
+                    updatedQtyDesc += ' drops';
+                } else {
+                    updatedQtyDesc += ' dashes';
+                }
             } else {
                 updatedQtyDesc += ' ' + this.unit;
             }

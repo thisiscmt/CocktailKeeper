@@ -188,6 +188,7 @@ const QtyModal = (props) => {
                                 <MenuItem value='dash'>dash</MenuItem>
                                 <MenuItem value='tsp'>tsp</MenuItem>
                                 <MenuItem value='tbsp'>tbsp</MenuItem>
+                                <MenuItem value='drop'>drop</MenuItem>
                             </Select>
                         </FormControl>
                     </Box>

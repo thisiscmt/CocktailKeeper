@@ -88,6 +88,19 @@ const useStyles = makeStyles()(() => ({
         width: '100%'
     },
 
+    inputActionContainer: {
+        columnGap: '14px',
+        marginRight: '2px',
+
+        '& .MuiButtonBase-root': {
+            padding: '6px'
+        },
+
+        '& .MuiSvgIcon-root': {
+            fontSize: '1.0rem'
+        }
+    },
+
     newIngredient: {
         padding: 0,
         paddingTop: '2px'
@@ -443,22 +456,20 @@ const EditRecipe = (props) => {
                                                         }
                                                         InputProps={{
                                                             endAdornment:
-                                                                <InputAdornment position='end' style={{ marginLeft: 0}}>
+                                                                <InputAdornment position='end' className={cx(classes.inputActionContainer)}>
                                                                     <IconButton
                                                                         aria-label='add preferred ingredient'
                                                                         edge='end'
-                                                                        onClick={() => {
-                                                                            handleAddPreferredIngredient(ingredient.id);}
-                                                                        }
+                                                                        title='Set a preferred ingredient or brand'
+                                                                        onClick={() => {handleAddPreferredIngredient(ingredient.id);}}
                                                                     >
                                                                         <ThumbUpOffAltOutlined color='primary' fontSize='small' />
                                                                     </IconButton>
                                                                     <IconButton
                                                                         aria-label='add substitute ingredient'
                                                                         edge='end'
-                                                                        onClick={() => {
-                                                                            handleAddSubstituteIngredient(ingredient.id);}
-                                                                        }
+                                                                        title='Set a substitute ingredient'
+                                                                        onClick={() => {handleAddSubstituteIngredient(ingredient.id);}}
                                                                     >
                                                                         <SwapVerticalCircleOutlined color='primary' fontSize='small' />
                                                                     </IconButton>
@@ -477,7 +488,7 @@ const EditRecipe = (props) => {
                                                                     control={
                                                                         <TextField
                                                                             className={cx(classes.ingredientAltInput)}
-                                                                            placeholder='Preferred'
+                                                                            placeholder='Add preferred'
                                                                             margin='dense'
                                                                             variant='outlined'
                                                                             name='preferred'
@@ -488,7 +499,7 @@ const EditRecipe = (props) => {
                                                                             }
                                                                             InputProps={{
                                                                                 endAdornment:
-                                                                                    <InputAdornment position='end'>
+                                                                                    <InputAdornment position='end' className={cx(classes.inputActionContainer)}>
                                                                                         <IconButton
                                                                                             aria-label='delete preferred ingredient'
                                                                                             edge='end'
@@ -519,7 +530,7 @@ const EditRecipe = (props) => {
                                                                     control={
                                                                         <TextField
                                                                             className={cx(classes.ingredientAltInput)}
-                                                                            placeholder='Substitute'
+                                                                            placeholder='Add substitute'
                                                                             margin='dense'
                                                                             variant='outlined'
                                                                             name='substitute'
@@ -530,7 +541,7 @@ const EditRecipe = (props) => {
                                                                             }
                                                                             InputProps={{
                                                                                 endAdornment:
-                                                                                    <InputAdornment position='end'>
+                                                                                    <InputAdornment position='end' className={cx(classes.inputActionContainer)}>
                                                                                         <IconButton
                                                                                             aria-label='delete substitute ingredient'
                                                                                             edge='end'

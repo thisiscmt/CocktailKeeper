@@ -134,6 +134,7 @@ const Config = (props) => {
         [DataProvider.GoogleDrive]: undefined
     });
     const [ loading, setLoading ] = useState(true);
+    const [ samplesLoading, setSamplesLoading ] = useState(false);
     const [ searchParams, setSearchParams ] = useSearchParams();
     const hasAuthStateCookie = !!Cookies.get(Constants.AUTH_STATE_COOKIE);
 
@@ -142,6 +143,7 @@ const Config = (props) => {
     useEffect(() => {
         const getBackupMetadata = async () => {
             if (dataProvider === DataProvider.Server && !userName && !password) {
+                setLoading(false);
                 return;
             }
 
@@ -290,12 +292,25 @@ const Config = (props) => {
         }
     };
 
+    const handleLoadSampleRecipes = async () => {
+        try {
+            setSamplesLoading(true);
+            const result = await DataService.getSampleRecipes();
+
+            dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: result, severity: AlertSeverity.Success} });
+        } catch (error) {
+            dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: 'Error loading sample recipes, please retry', severity: AlertSeverity.Error} });
+        } finally {
+            setSamplesLoading(false);
+        }
+    };
+
     const recipeCount = RecipeService.getRecipeCount();
     const lastChangeTimestamp = SharedService.getTimestampFormatted(localStorage.getItem(Constants.STORAGE_LAST_CHANGE_TIMESTAMP));
 
     return (
         <Box className={`loadable-container ${cx(classes.mainContainer)}`}>
-            <LoadingOverlay open={loading} />
+            <LoadingOverlay open={loading || samplesLoading} />
 
             <Card className={cx(classes.card)}>
                 <CardContent>
@@ -493,6 +508,10 @@ const Config = (props) => {
                     </Box>
                 </>
             }
+
+            <Box className={cx(classes.section)}>
+                <Button onClick={handleLoadSampleRecipes} variant='outlined' color='secondary' size='small' title='Add sample recipes, any duplicate names will be skipped'>Add Samples</Button>
+            </Box>
         </Box>
     );
 }

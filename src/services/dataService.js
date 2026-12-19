@@ -1,5 +1,6 @@
 import Axios from 'axios';
 import {DataProvider} from '../enums/enums.js';
+import * as Constants from '../constants/constants.js';
 
 export const backupCocktailData = async (provider, cocktailData, authHeader) => {
     const config = {
@@ -75,4 +76,60 @@ export const logOutOfGoogle = async () => {
     };
 
     await Axios.post(`${import.meta.env.VITE_API_URL}/auth/google/logout`, undefined, config);
+};
+
+export const getSampleRecipes = async () => {
+    const config = {
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    };
+
+    const response = await Axios.get(`${import.meta.env.VITE_API_URL}/cocktail/samples`, config);
+    const sampleRecipes = [...response.data.recipes];
+    const currentRecipesJSON = localStorage.getItem(Constants.STORAGE_RECIPES);
+    let newRecipes = [];
+    let importCount = 0;
+
+    if (currentRecipesJSON) {
+        const currentRecipesData = JSON.parse(currentRecipesJSON);
+        newRecipes = [...currentRecipesData.recipes];
+
+        const currentRecipeMap = currentRecipesData.recipes.reduce((map, obj) => {
+            map[obj.name.toLowerCase()] = obj;
+            return map;
+        }, {});
+
+        response.data.recipes.forEach((recipe) => {
+            const recipeName = recipe.name.toLowerCase();
+
+            if (currentRecipeMap[recipeName]) {
+                const index = sampleRecipes.findIndex((item) => item.name.toLowerCase() === recipeName);
+                sampleRecipes.splice(index, 1);
+            }
+        });
+    }
+
+    if (sampleRecipes.length > 0) {
+        sampleRecipes.forEach((recipe) => {
+            newRecipes.push(recipe);
+        });
+
+        importCount = sampleRecipes.length;
+    }
+
+    localStorage.setItem(Constants.STORAGE_RECIPES, JSON.stringify({ recipes: newRecipes }));
+    localStorage.setItem(Constants.STORAGE_LAST_CHANGE_TIMESTAMP, new Date().getTime().toString());
+
+    const msgPart1 = importCount === 1 ? 'recipe was' : 'recipes were';
+    const msgPart2 = (response.data.recipes.length - importCount) === 1 ? 'recipe was' : 'recipes were';
+    let msg;
+
+    if (importCount === response.data.recipes.length) {
+        msg = `${importCount} sample ${msgPart1} added`;
+    } else {
+        msg = `${importCount} sample ${msgPart1} added, ${response.data.recipes.length - importCount} ${msgPart2} already found and skipped`;
+    }
+
+    return msg;
 };
