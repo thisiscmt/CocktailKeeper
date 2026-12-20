@@ -101,12 +101,16 @@ const useStyles = makeStyles()((theme) => ({
     providerGroup: {
         '& .MuiFormControlLabel-label': {
             fontSize: '14px',
-            textAlign: 'left'
+            textAlign: 'left',
+
+            [theme.breakpoints.down(395)]: {
+                fontSize: '13px',
+            }
         }
     },
 
     providerLabel: {
-        minWidth: '100px'
+        minWidth: '110px'
     },
 
     metadataContainer: {
