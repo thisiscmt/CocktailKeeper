@@ -18,6 +18,8 @@ export const buildRecipe = (data) => {
         ingredient = new Ingredient();
         ingredient.id = item.id;
         ingredient.name = item.name;
+        ingredient.preferred = item.preferred;
+        ingredient.substitute = item.substitute;
         ingredient.amount = item.amount;
         ingredient.fractionalAmount = item.fractionalAmount;
         ingredient.unit = item.unit;
@@ -188,30 +190,4 @@ export const getRecipeCount = () => {
     }
 
     return count;
-};
-
-export const getFormattedLastChangedTimestamp = () => {
-    const lastChangeTimestamp = localStorage.getItem(Constants.STORAGE_LAST_CHANGE_TIMESTAMP);
-    let lastChangeTimestampFormatted = '';
-
-    if (lastChangeTimestamp) {
-        const now = new Date(Number(lastChangeTimestamp));
-
-        const dateOptions = {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric',
-        };
-
-        const timeOptions = {
-            timeZoneName: 'short',
-            hour: 'numeric',
-            minute: 'numeric',
-            hour12: true
-        };
-
-        lastChangeTimestampFormatted = `${new Intl.DateTimeFormat(undefined, dateOptions).format(now)} at ${new Intl.DateTimeFormat(undefined, timeOptions).format(now)}`;
-    }
-
-    return lastChangeTimestampFormatted;
 };

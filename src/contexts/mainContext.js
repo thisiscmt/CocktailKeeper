@@ -5,4 +5,4 @@ export const initialState = {
     bannerSeverity: ''
 };
 
-export const Context = createContext(initialState);
+export const MainContext = createContext(initialState);

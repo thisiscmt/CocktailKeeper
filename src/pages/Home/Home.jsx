@@ -1,17 +1,27 @@
-import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useContext, useState } from 'react';
+import { Link } from 'react-router';
 import { Box, Button } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { arrayMoveImmutable } from 'array-move';
 
-import * as RecipeService from '../../services/recipeService';
 import { Colors } from '../../services/themeService';
+import useDocumentTitle from '../../hooks/useDocumentTitle.jsx';
+import LoadingOverlay from '../../components/LoadingOverlay/LoadingOverlay.jsx';
+import { AlertSeverity } from '../../enums/enums.js';
+import { MainContext } from '../../contexts/mainContext.js';
+import * as RecipeService from '../../services/recipeService';
+import * as DataService from '../../services/dataService';
 
 const useStyles = makeStyles()(() => ({
     mainContainer: {
         backgroundColor: Colors.backgroundGray,
-        flex: 1
+        flex: 1,
+
+        p: {
+            marginLeft: '16px',
+            marginRight: '16px'
+        }
     },
 
     recipeList: {
@@ -26,10 +36,9 @@ const useStyles = makeStyles()(() => ({
 const Home = (props) => {
     const { classes, cx } = useStyles(props);
     const [ recipes, setRecipes] = useState(RecipeService.getRecipes());
-
-    useEffect(() => {
-        document.title = 'Cocktail Keeper';
-    });
+    const [ loading, setLoading ] = useState(false);
+    const [ , dispatch ] = useContext(MainContext);
+    useDocumentTitle('Cocktail Keeper');
 
     const handleDragEnd = (result) => {
         if (result && result.destination && result.destination.index > -1) {
@@ -40,14 +49,34 @@ const Home = (props) => {
         }
     }
 
+    const handleLoadSampleRecipes = async () => {
+        try {
+            setLoading(true);
+            const result = await DataService.getSampleRecipes();
+            setRecipes(RecipeService.getRecipes());
+
+            dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: result, severity: AlertSeverity.Success} });
+        } catch (error) {
+            dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: 'Error loading sample recipes, please retry', severity: AlertSeverity.Error} });
+        } finally {
+            setLoading(false);
+        }
+    };
+
     return (
-        <Box className={cx(classes.mainContainer)} data-testid='HomeMainContainer'>
+        <Box className={`loadable-container ${cx(classes.mainContainer)}`} data-testid='HomeMainContainer'>
+            <LoadingOverlay open={loading} />
+
             {
                 recipes.length === 0
                     ?
                         <Box>
                             <p>Welcome to the Cocktail Keeper.</p>
                             <p>Select the add recipe button in the upper-right to get started.</p>
+                            <p>Not sure where to start? Click Add Samples below to add a selection of classic and new era recipes.</p>
+                            <p>
+                                <Button onClick={handleLoadSampleRecipes} variant='outlined' size='small'>Add Samples</Button>
+                            </p>
                         </Box>
                     :
                         <Box className={cx(classes.recipeList)}>

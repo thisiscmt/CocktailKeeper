@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom'
+import { useParams, Link, useNavigate } from 'react-router'
 import { useSwipeable } from 'react-swipeable';
-import { Button, Card, CardContent, Container, Divider, List, ListItem, ThemeProvider } from '@mui/material';
+import { Box, Button, Card, CardContent, Container, Divider, List, ListItem, ThemeProvider } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 import * as UUID from 'uuid';
 
@@ -25,14 +25,32 @@ const useStyles = makeStyles()(() => ({
     },
 
     recipeName: {
-        fontSize: '18px'
+        fontSize: '20px'
     },
 
     ingredient: {
+        alignItems: 'baseline',
         fontSize: '14px',
         paddingBottom: 0,
         paddingLeft: '4px',
         paddingRight: '4px'
+    },
+
+    ingredientNameContainer: {
+        display: 'flex',
+        flexGrow: 1,
+        flexDirection: 'column'
+    },
+
+    ingredientName: {
+        display: 'flex',
+        flexDirection: 'column',
+        rowGap: '2px'
+    },
+
+    ingredientAlt: {
+        fontSize: '13px',
+        fontStyle: 'italic'
     },
 
     recipeDirections: {
@@ -101,7 +119,7 @@ const ViewRecipe = (props) => {
         }
     };
 
-    const handleCopy = () => {
+    const handleClone = () => {
         let newRecipe = RecipeService.buildRecipe(recipe);
         let newName = `${newRecipe.name} - Copy`;
         let done = false;
@@ -151,9 +169,9 @@ const ViewRecipe = (props) => {
                                     variant='outlined'
                                     color='primary'
                                     size='small'
-                                    onClick={handleCopy}
+                                    onClick={handleClone}
                                 >
-                                    Copy
+                                    Clone
                                 </Button>
                             </div>
 
@@ -176,7 +194,11 @@ const ViewRecipe = (props) => {
                                                         ''
                                                 }
 
-                                                <span>{ ingredient.name }</span>
+                                                <Box className={cx(classes.ingredientName)}>
+                                                    <span>{ ingredient.name }</span>
+                                                    { ingredient.preferred && <span className={cx(classes.ingredientAlt)}>{ `Preferred: ${ingredient.preferred}` }</span> }
+                                                    { ingredient.substitute && <span className={cx(classes.ingredientAlt)}>{ `Substitute: ${ingredient.substitute}` }</span> }
+                                                </Box>
                                             </ListItem>
                                         )
                                     })

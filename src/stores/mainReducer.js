@@ -1,4 +1,4 @@
-import { AlertSeverity } from '../enums/AlertSeverity';
+import { AlertSeverity } from '../enums/enums.js';
 
 const Reducer = (state, action) => {
     switch (action.type) {

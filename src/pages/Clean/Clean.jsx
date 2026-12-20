@@ -2,9 +2,11 @@ import React, { useContext, useState } from 'react';
 import { Box, Button, CircularProgress, Typography } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 
-import { Context } from '../../contexts/mainContext.js';
-import { AlertSeverity } from '../../enums/AlertSeverity';
+import { MainContext } from '../../contexts/mainContext.js';
+import { AlertSeverity } from '../../enums/enums.js';
 import * as RecipeService from '../../services/recipeService';
+import * as SharedService from '../../services/sharedService';
+import * as Constants from '../../constants/constants.js';
 
 const useStyles = makeStyles()(() => ({
     mainContainer: {
@@ -26,7 +28,7 @@ const useStyles = makeStyles()(() => ({
 const Clean = (props) => {
     const { classes, cx } = useStyles(props);
     const [ loading, setLoading ] = useState(false);
-    const [ , dispatch ] = useContext(Context);
+    const [ , dispatch ] = useContext(MainContext);
     let recipes = [];
 
     try {
@@ -35,7 +37,7 @@ const Clean = (props) => {
         dispatch({ type: 'SET_BANNER_MESSAGE', payload: { message: `Error getting cocktail data: ${error}`, severity: AlertSeverity.Error } });
     }
 
-    const lastChangeTimestamp = RecipeService.getFormattedLastChangedTimestamp();
+    const lastChangeTimestamp = SharedService.getTimestampFormatted(localStorage.getItem(Constants.STORAGE_LAST_CHANGE_TIMESTAMP));
     const infoMsg = recipes.length === 0 ? 'No recipes found' : `Data retrieved contains ${recipes.length} recipes and was last updated ${lastChangeTimestamp}.`
 
     const handleSubmit = () => {

@@ -1,10 +1,11 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { Box, MenuItem, Select } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 
-import { Context } from '../../contexts/mainContext.js';
-import { AlertSeverity } from '../../enums/AlertSeverity';
+import { MainContext } from '../../contexts/mainContext.js';
+import { AlertSeverity } from '../../enums/enums.js';
 import { Colors } from '../../services/themeService';
+import useDocumentTitle from '../../hooks/useDocumentTitle.jsx';
 import * as Constants from '../../constants/constants';
 import * as SharedService from '../../services/sharedService';
 
@@ -28,18 +29,15 @@ const useStyles = makeStyles()(() => ({
     defaultUnitSelector: {
         color: 'black',
         fontSize: '14px',
-        width: '100px'
+        width: '120px'
     }
 }));
 
 const Preferences = (props) => {
     const { classes, cx } = useStyles(props);
     const [ defaultUnit, setDefaultUnit ] = useState(SharedService.getPreferences().defaultUnit);
-    const [, dispatch] = useContext(Context);
-
-    useEffect(() => {
-        document.title = 'Preferences - Cocktail Keeper';
-    });
+    const [, dispatch] = useContext(MainContext);
+    useDocumentTitle('Preferences - Cocktail Keeper');
 
     const handleDefaultUnitChange = (event) => {
         if (event.target.value !== defaultUnit) {
@@ -65,8 +63,10 @@ const Preferences = (props) => {
                     className={classes.defaultUnitSelector}
                     data-testid='SettingsDefaultUnit'
                     size='small'
+                    variant='outlined'
+                    displayEmpty={true}
                 >
-                    <MenuItem value='0'>Select unit</MenuItem>
+                    <MenuItem value='' disabled={true}>Select unit</MenuItem>
                     <MenuItem value='oz'>oz</MenuItem>
                     <MenuItem value='ml'>ml</MenuItem>
                     <MenuItem value='dash'>dash</MenuItem>

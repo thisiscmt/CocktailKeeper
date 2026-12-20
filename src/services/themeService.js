@@ -2,7 +2,7 @@ import { createTheme } from '@mui/material';
 import { grey } from '@mui/material/colors';
 
 export const Colors = {
-    backgroundGray: grey[50],
+    backgroundGray: grey[200],
     whiteBackgroundBorderGray: grey[300],
     white: '#FFFFFF',
     black: '#000000'
