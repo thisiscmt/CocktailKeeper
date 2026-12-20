@@ -135,7 +135,7 @@ const Config = (props) => {
     const [ loading, setLoading ] = useState(true);
     const [ samplesLoading, setSamplesLoading ] = useState(false);
     const [ searchParams, setSearchParams ] = useSearchParams();
-    const hasAuthStateCookie = !!Cookies.get(Constants.AUTH_STATE_COOKIE);
+    const hasAuthStateCookie = !!Cookies.get(Constants.AUTH_STATE);
 
     const getAuthHeader = useCallback(() => {
         const passwordToUse = passwordChanged ? password : localStorage.getItem(Constants.STORAGE_PASSWORD);
@@ -199,7 +199,7 @@ const Config = (props) => {
 
     const handleGoogleLogin = () => {
         const state = UUID.v4();
-        localStorage.setItem(Constants.STORAGE_AUTH_STATE, state);
+        localStorage.setItem(Constants.AUTH_STATE, state);
 
         window.location.href = `${import.meta.env.VITE_API_URL}/auth/google/?state=${state}`;
     };

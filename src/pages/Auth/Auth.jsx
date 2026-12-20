@@ -26,14 +26,14 @@ const Auth = (props) => {
                 let hasAuth;
 
                 try {
-                    if (state === localStorage.getItem(Constants.STORAGE_AUTH_STATE)) {
+                    if (state === localStorage.getItem(Constants.AUTH_STATE)) {
                         await DataService.getGoogleAccessToken(code, state);
                         hasAuth = true;
                     } else {
                         hasAuth = false;
                     }
 
-                    localStorage.removeItem(Constants.STORAGE_AUTH_STATE);
+                    localStorage.removeItem(Constants.AUTH_STATE);
                     navigate(`/config/?hasAuth=${hasAuth}`);
                 } catch (error) {
                     navigate('/config/?hasAuth=false');
