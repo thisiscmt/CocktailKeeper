@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState, useCallback } from 'react';
 import { useSearchParams } from 'react-router';
 import {FormControl, FormControlLabel, TextField, Button, Box, Radio, RadioGroup, Typography, Card, CardContent} from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
@@ -105,9 +105,8 @@ const useStyles = makeStyles()((theme) => ({
         }
     },
 
-    providerOptions: {
-        paddingBottom: '2px',
-        paddingTop: '2px'
+    providerLabel: {
+        minWidth: '100px'
     },
 
     metadataContainer: {
@@ -137,6 +136,11 @@ const Config = (props) => {
     const [ samplesLoading, setSamplesLoading ] = useState(false);
     const [ searchParams, setSearchParams ] = useSearchParams();
     const hasAuthStateCookie = !!Cookies.get(Constants.AUTH_STATE_COOKIE);
+
+    const getAuthHeader = useCallback(() => {
+        const passwordToUse = passwordChanged ? password : localStorage.getItem(Constants.STORAGE_PASSWORD);
+        return 'Basic ' + window.btoa(userName + ':' + passwordToUse);
+    }, [userName, password, passwordChanged]);
 
     useDocumentTitle('Config - Cocktail Keeper');
 
@@ -178,11 +182,6 @@ const Config = (props) => {
             setLoading(false);
         }
     }, [dataProvider]);
-
-    const getAuthHeader = () => {
-        const passwordToUse = passwordChanged ? password : localStorage.getItem(Constants.STORAGE_PASSWORD);
-        return 'Basic ' + window.btoa(userName + ':' + passwordToUse);
-    };
 
     const handleChangeDataProvider = (event) => {
         localStorage.setItem(Constants.STORAGE_DATA_PROVIDER, event.target.value);
@@ -336,18 +335,18 @@ const Config = (props) => {
                             <FormControlLabel
                                 classes={{ root: cx(classes.textFieldLabelRoot), label: `${cx(classes.textFieldLabel)} ${cx(classes.providerLabel)}` }}
                                 labelPlacement='start'
-                                label='Data Provider:'
+                                label='Backup provider:'
                                 control={
                                     <RadioGroup row={true} name='Provider' value={dataProvider} className={cx(classes.providerGroup)} onChange={handleChangeDataProvider}>
                                         <FormControlLabel
                                             value={DataProvider.GoogleDrive}
                                             label='Google Drive'
-                                            control={<Radio color='primary' className={cx(classes.providerOptions)} />}
+                                            control={<Radio color='primary' />}
                                         />
                                         <FormControlLabel
                                             value={DataProvider.Server}
                                             label='Cocktail Keeper Server'
-                                            control={<Radio color='primary' className={cx(classes.providerOptions)} />}
+                                            control={<Radio color='primary' />}
                                         />
                                     </RadioGroup>
                                 }

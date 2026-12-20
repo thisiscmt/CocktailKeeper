@@ -7,7 +7,7 @@ import LoadingOverlay from '../../components/LoadingOverlay/LoadingOverlay.jsx';
 import * as Constants from '../../constants/constants';
 import * as DataService from '../../services/dataService';
 
-const useStyles = makeStyles()((theme) => ({
+const useStyles = makeStyles()(() => ({
     mainContainer: {
         height: '100vh'
     }

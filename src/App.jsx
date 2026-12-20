@@ -8,8 +8,10 @@ import ViewRecipe from './pages/ViewRecipe/ViewRecipe.jsx';
 import EditRecipe from './pages/EditRecipe/EditRecipe.jsx';
 import Config from './pages/Config/Config.jsx';
 import Preferences from './pages/Preferences/Preferences.jsx';
-import Clean from './pages/Clean/Clean.jsx';
+import TermsOfService from './pages/TermsOfService/TermsOfService.jsx';
+import Privacy from './pages/Privacy/Privacy.jsx';
 import Auth from './pages/Auth/Auth.jsx';
+import Clean from './pages/Clean/Clean.jsx';
 import ErrorPage from './pages/ErrorPage/ErrorPage.jsx';
 import Header from './components/Header/Header.jsx';
 import Footer from './components/Footer/Footer.jsx';
@@ -49,8 +51,10 @@ function App() {
                             <Route path='/recipe/:recipeName/edit' element={<EditRecipe />} />
                             <Route path='/config' element={<Config />} />
                             <Route path='/preferences' element={<Preferences />} />
-                            <Route path='/clean' element={<Clean />} />
+                            <Route path='/tos' element={<TermsOfService />} />
+                            <Route path='/privacy' element={<Privacy />} />
                             <Route path='/auth' element={<Auth />} />
+                            <Route path='/clean' element={<Clean />} />
                             <Route element={<ErrorPage />} />
                         </Routes>
 
