@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useState, useCallback } from 'react';
 import { useSearchParams } from 'react-router';
-import {FormControl, FormControlLabel, TextField, Button, Box, Radio, RadioGroup, Typography, Card, CardContent} from '@mui/material';
+import { AxiosError } from 'axios';
+import { FormControl, FormControlLabel, TextField, Button, Box, Radio, RadioGroup, Typography, Card, CardContent } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 import Cookies from 'js-cookie';
 import { filesize } from 'filesize';
@@ -150,24 +151,21 @@ const Config = (props) => {
 
     useEffect(() => {
         const getBackupMetadata = async () => {
-            if (dataProvider === DataProvider.Server && !userName && !password) {
-                setLoading(false);
-                return;
-            }
-
             try {
                 setLoading(true);
                 const response = await DataService.getBackupMetadata(dataProvider, getAuthHeader());
 
                 setBackupMetadata({ ...backupMetadata, [dataProvider]: response });
             } catch (error) {
-                // TODO
+                setBackupMetadata({...backupMetadata, [dataProvider]: undefined });
             } finally {
                 setLoading(false);
             }
         };
 
-        if (!backupMetadata[dataProvider]) {
+        if (!backupMetadata[dataProvider] || (dataProvider === DataProvider.Server &&
+                !localStorage.getItem(Constants.STORAGE_USER_NAME) &&
+                !localStorage.getItem(Constants.STORAGE_PASSWORD))) {
             const hasAuth = searchParams.get('hasAuth');
 
             if (hasAuth !== null) {
@@ -185,7 +183,7 @@ const Config = (props) => {
         } else {
             setLoading(false);
         }
-    }, [dataProvider]);
+    }, [dataProvider, dispatch, searchParams, setSearchParams, getAuthHeader]);
 
     const handleChangeDataProvider = (event) => {
         localStorage.setItem(Constants.STORAGE_DATA_PROVIDER, event.target.value);
@@ -220,11 +218,12 @@ const Config = (props) => {
     const handleBackupCocktailData = async () => {
         const recipeData = RecipeService.getRecipeData();
 
-        switch(dataProvider) {
+        dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: ''} });
+
+        switch (dataProvider) {
             case DataProvider.Server:
             {
                 if (userName && password) {
-                    dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: ''} });
 
                     try {
                         setLoading(true);
@@ -269,29 +268,52 @@ const Config = (props) => {
     };
 
     const handleRestoreCocktailData = async () => {
-        if (userName && password) {
-            dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: ''} });
+        dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: ''} });
 
-            try {
-                setLoading(true);
+        switch (dataProvider) {
+            case DataProvider.Server: {
+                if (userName && password) {
+                    try {
+                        setLoading(true);
 
-                const recipeData = await DataService.restoreCocktailData(getAuthHeader());
-                localStorage.setItem(Constants.STORAGE_USER_NAME, userName);
+                        const recipeData = await DataService.restoreCocktailData(dataProvider, getAuthHeader());
+                        RecipeService.setRecipeData(recipeData);
+                        localStorage.setItem(Constants.STORAGE_USER_NAME, userName);
 
-                if (passwordChanged) {
-                    localStorage.setItem(Constants.STORAGE_PASSWORD, password);
+                        if (passwordChanged) {
+                            localStorage.setItem(Constants.STORAGE_PASSWORD, password);
+                        }
+
+                        dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: 'Cocktail data restored successfully', severity: AlertSeverity.Success} });
+                    } catch (error) {
+                        dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: SharedService.getErrorMessage(error), severity: AlertSeverity.Error} });
+                    } finally {
+                        setLoading(false);
+                    }
+                } else {
+                    dispatch({ type: 'SET_BANNER_MESSAGE',
+                        payload: {message: 'You must provide a user name and password', severity: AlertSeverity.Warning}
+                    });
                 }
 
-                RecipeService.setRecipeData(recipeData);
-                dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: 'Cocktail data restored successfully', severity: AlertSeverity.Success} });
-            } catch (error) {
-                dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: SharedService.getErrorMessage(error), severity: AlertSeverity.Error} });
-            } finally {
-                setLoading(false);
+                break;
             }
-        }
-        else {
-            dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: 'You must provide a user name and password', severity: AlertSeverity.Warning} });
+            case DataProvider.GoogleDrive: {
+                setLoading(true);
+
+                try {
+                    const recipeData = await DataService.restoreCocktailData(dataProvider);
+                    RecipeService.setRecipeData(recipeData);
+
+                    dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: 'Cocktail data restored successfully', severity: AlertSeverity.Success} });
+                } catch (error) {
+                    dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: SharedService.getErrorMessage(error), severity: AlertSeverity.Error} });
+                } finally {
+                    setLoading(false);
+                }
+
+                break;
+            }
         }
     };
 
@@ -451,7 +473,7 @@ const Config = (props) => {
                                             }
 
                                             {
-                                                dataProvider === DataProvider.GoogleDrive &&
+                                                dataProvider === DataProvider.GoogleDrive && hasAuthStateCookie &&
                                                 <Box className={cx(classes.section)}>
                                                     <Button variant='outlined' color='secondary' size='small' onClick={handleGoogleLogout}>
                                                         Log out of Google

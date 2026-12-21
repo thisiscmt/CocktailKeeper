@@ -24,7 +24,7 @@ export const backupCocktailData = async (provider, cocktailData, authHeader) => 
     return response.data;
 };
 
-export const restoreCocktailData = async (authHeader) => {
+export const restoreCocktailData = async (provider, authHeader) => {
     const config = {
         headers: {
             'Content-Type': 'application/json',
@@ -33,7 +33,7 @@ export const restoreCocktailData = async (authHeader) => {
         withCredentials: true
     };
 
-    const response = await Axios.get(`${import.meta.env.VITE_API_URL}/cocktail/backup?provider=server`, config);
+    const response = await Axios.get(`${import.meta.env.VITE_API_URL}/cocktail/backup?provider=${provider}`, config);
     return response.data;
 };
 
