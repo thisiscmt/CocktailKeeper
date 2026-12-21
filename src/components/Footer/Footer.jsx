@@ -9,7 +9,7 @@ const useStyles = makeStyles()(() => ({
         backgroundColor: 'darkcyan',
         display: 'flex',
         flexDirection: 'column',
-        rowGap: '6px',
+        rowGap: '8px',
         paddingBottom: '10px',
         paddingTop: '10px',
         justifyContent: 'center',
@@ -21,8 +21,12 @@ const useStyles = makeStyles()(() => ({
         },
     },
 
+    link: {
+        fontSize: '20px'
+    },
+
     policyLink: {
-        fontSize: '12px'
+        fontSize: '14px'
     },
 
     separator: {
@@ -36,13 +40,13 @@ const Footer = (props) => {
     return (
         <footer className={cx(classes.footer)}>
             <Box>
-                <Link to='/config' className='nav-link'>
+                <Link to='/config' className={`nav-link ${classes.link}`}>
                     <span className='fancy-nav'>Config</span>
                 </Link>
 
                 <span className={classes.separator}>&#9679;</span>
 
-                <Link to='/preferences' className='nav-link'>
+                <Link to='/preferences' className={`nav-link ${classes.link}`}>
                     <span className='fancy-nav'>Preferences</span>
                 </Link>
             </Box>
