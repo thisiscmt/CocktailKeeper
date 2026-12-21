@@ -156,7 +156,6 @@ const Config = (props) => {
 
                 setBackupMetadata({ ...backupMetadata, [dataProvider]: response });
             } catch (error) {
-                Cookies.remove(Constants.AUTH_STATE);
                 setBackupMetadata({...backupMetadata, [dataProvider]: undefined });
             } finally {
                 setLoading(false);
@@ -209,6 +208,8 @@ const Config = (props) => {
     const handleGoogleLogout = async () => {
         try {
             await DataService.logOutOfGoogle();
+            Cookies.remove(Constants.AUTH_STATE);
+
             setBackupMetadata({...backupMetadata, [DataProvider.GoogleDrive]: undefined });
         } catch (error) {
             dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: SharedService.getErrorMessage(error), severity: AlertSeverity.Error} });
