@@ -1,6 +1,5 @@
 import React, { useContext, useEffect, useState, useCallback } from 'react';
 import { useSearchParams } from 'react-router';
-import { AxiosError } from 'axios';
 import { FormControl, FormControlLabel, TextField, Button, Box, Radio, RadioGroup, Typography, Card, CardContent } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 import Cookies from 'js-cookie';
@@ -157,6 +156,7 @@ const Config = (props) => {
 
                 setBackupMetadata({ ...backupMetadata, [dataProvider]: response });
             } catch (error) {
+                Cookies.remove(Constants.AUTH_STATE);
                 setBackupMetadata({...backupMetadata, [dataProvider]: undefined });
             } finally {
                 setLoading(false);
