@@ -18,6 +18,8 @@ const TermsOfService = (props) => {
     const { classes, cx } = useStyles(props);
     useDocumentTitle('Terms of Service - Cocktail Keeper');
 
+    window.scrollTo({ top: 0, behavior: 'instant'});
+
     return (
         <Box className={cx(classes.mainContainer)}>
             <strong>Terms &amp; Conditions</strong>

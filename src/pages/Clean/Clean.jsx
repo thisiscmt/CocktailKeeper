@@ -37,7 +37,7 @@ const Clean = (props) => {
         dispatch({ type: 'SET_BANNER_MESSAGE', payload: { message: `Error getting cocktail data: ${error}`, severity: AlertSeverity.Error } });
     }
 
-    const lastChangeTimestamp = SharedService.getTimestampFormatted(localStorage.getItem(Constants.STORAGE_LAST_CHANGE_TIMESTAMP));
+    const lastChangeTimestamp = SharedService.formatTimestamp(localStorage.getItem(Constants.STORAGE_LAST_CHANGE_TIMESTAMP));
     const infoMsg = recipes.length === 0 ? 'No recipes found' : `Data retrieved contains ${recipes.length} recipes and was last updated ${lastChangeTimestamp}.`
 
     const handleSubmit = () => {

@@ -6,11 +6,11 @@ import Cookies from 'js-cookie';
 import { filesize } from 'filesize';
 import * as UUID from 'uuid';
 
-import LoadingOverlay from '../../components/LoadingOverlay/LoadingOverlay.jsx';
+import LoadingOverlay from '../../components/LoadingOverlay/LoadingOverlay';
 import { MainContext } from '../../contexts/mainContext.js';
-import { AlertSeverity, DataProvider } from '../../enums/enums.js';
+import { AlertSeverity, DataProvider } from '../../enums/enums';
 import { Colors } from '../../services/themeService';
-import useDocumentTitle from '../../hooks/useDocumentTitle.jsx';
+import useDocumentTitle from '../../hooks/useDocumentTitle';
 import * as Constants from '../../constants/constants';
 import * as DataService from '../../services/dataService';
 import * as RecipeService from '../../services/recipeService';
@@ -141,11 +141,6 @@ const Config = (props) => {
     const [ searchParams, setSearchParams ] = useSearchParams();
     const hasAuthStateCookie = !!Cookies.get(Constants.AUTH_STATE);
 
-    const getAuthHeader = useCallback(() => {
-        const passwordToUse = passwordChanged ? password : localStorage.getItem(Constants.STORAGE_PASSWORD);
-        return 'Basic ' + window.btoa(userName + ':' + passwordToUse);
-    }, [userName, password, passwordChanged]);
-
     useDocumentTitle('Config - Cocktail Keeper');
 
     useEffect(() => {
@@ -182,7 +177,12 @@ const Config = (props) => {
         } else {
             setLoading(false);
         }
-    }, [dataProvider, dispatch, searchParams, setSearchParams, getAuthHeader]);
+    }, [dataProvider]);
+
+    const getAuthHeader = () => {
+        const passwordToUse = passwordChanged ? password : localStorage.getItem(Constants.STORAGE_PASSWORD);
+        return 'Basic ' + window.btoa(userName + ':' + passwordToUse);
+    };
 
     const handleChangeDataProvider = (event) => {
         localStorage.setItem(Constants.STORAGE_DATA_PROVIDER, event.target.value);
@@ -214,6 +214,16 @@ const Config = (props) => {
         } catch (error) {
             dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: SharedService.getErrorMessage(error), severity: AlertSeverity.Error} });
         }
+    };
+
+    const handleSaveServerCredentials = () => {
+        localStorage.setItem(Constants.STORAGE_USER_NAME, userName);
+
+        if (passwordChanged) {
+            localStorage.setItem(Constants.STORAGE_PASSWORD, password);
+        }
+
+        dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: 'Credentials saved', severity: AlertSeverity.Success} });
     };
 
     const handleBackupCocktailData = async () => {
@@ -332,7 +342,7 @@ const Config = (props) => {
     };
 
     const recipeCount = RecipeService.getRecipeCount();
-    const lastChangeTimestamp = SharedService.getTimestampFormatted(localStorage.getItem(Constants.STORAGE_LAST_CHANGE_TIMESTAMP));
+    const lastChangeTimestamp = SharedService.formatTimestamp(localStorage.getItem(Constants.STORAGE_LAST_CHANGE_TIMESTAMP));
 
     return (
         <Box className={`loadable-container ${cx(classes.mainContainer)}`}>
@@ -457,7 +467,7 @@ const Config = (props) => {
                                                             </Box>
                                                             <Box>
                                                                 <Typography variant="body2" className={cx(classes.infoLabel)}>Last updated:</Typography>
-                                                                <Typography variant="body2" className={cx(classes.infoField)}><span>{SharedService.getTimestampFormatted(backupMetadata[dataProvider].modifiedTime)}</span></Typography>
+                                                                <Typography variant="body2" className={cx(classes.infoField)}><span>{SharedService.formatTimestamp(backupMetadata[dataProvider].modifiedTime)}</span></Typography>
                                                             </Box>
                                                             <Box>
                                                                 <Typography variant="body2" className={cx(classes.infoLabel)}>Size:</Typography>
@@ -477,7 +487,16 @@ const Config = (props) => {
                                                 dataProvider === DataProvider.GoogleDrive && hasAuthStateCookie &&
                                                 <Box className={cx(classes.section)}>
                                                     <Button variant='outlined' color='secondary' size='small' onClick={handleGoogleLogout}>
-                                                        Log out of Google
+                                                        Log out
+                                                    </Button>
+                                                </Box>
+                                            }
+
+                                            {
+                                                dataProvider === DataProvider.Server &&
+                                                <Box className={cx(classes.section)}>
+                                                    <Button variant='outlined' color='secondary' size='small' onClick={handleSaveServerCredentials}>
+                                                        Save Credentials
                                                     </Button>
                                                 </Box>
                                             }

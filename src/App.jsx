@@ -12,6 +12,7 @@ import TermsOfService from './pages/TermsOfService/TermsOfService.jsx';
 import Privacy from './pages/Privacy/Privacy.jsx';
 import Auth from './pages/Auth/Auth.jsx';
 import Clean from './pages/Clean/Clean.jsx';
+import SystemLog from './pages/SystemLog/SystemLog.jsx';
 import ErrorPage from './pages/ErrorPage/ErrorPage.jsx';
 import Header from './components/Header/Header.jsx';
 import Footer from './components/Footer/Footer.jsx';
@@ -37,30 +38,37 @@ const useStyles = makeStyles()(() => ({
 function App() {
     const { classes, cx } = useStyles();
 
+    const getRouteComponent = (children, size) => {
+        return (
+            <Container maxWidth={size} disableGutters={true} className={cx(classes.siteContainer)}>
+                <Paper elevation={3} className={cx(classes.siteBackground)}>
+                    <Header/>
+
+                    {children}
+
+                    <Footer/>
+                </Paper>
+            </Container>
+        )
+    };
+
     return (
         <Store>
             <BrowserRouter>
-                <Container maxWidth='sm' disableGutters={true} className={cx(classes.siteContainer)}>
-                    <Paper elevation={3} className={cx(classes.siteBackground)}>
-                        <Header/>
-
-                        <Routes>
-                            <Route path='/' element={<Home />} />
-                            <Route path='/recipe/:recipeName' element={<ViewRecipe />} />
-                            <Route path='/recipe' element={<EditRecipe />} />
-                            <Route path='/recipe/:recipeName/edit' element={<EditRecipe />} />
-                            <Route path='/config' element={<Config />} />
-                            <Route path='/preferences' element={<Preferences />} />
-                            <Route path='/tos' element={<TermsOfService />} />
-                            <Route path='/privacy' element={<Privacy />} />
-                            <Route path='/auth' element={<Auth />} />
-                            <Route path='/clean' element={<Clean />} />
-                            <Route element={<ErrorPage />} />
-                        </Routes>
-
-                        <Footer/>
-                    </Paper>
-                </Container>
+                <Routes>
+                    <Route path='/' element={getRouteComponent(<Home />, 'sm')} />
+                    <Route path='/recipe/:recipeName' element={getRouteComponent(<ViewRecipe />, 'sm')} />
+                    <Route path='/recipe' element={getRouteComponent(<EditRecipe />, 'sm')} />
+                    <Route path='/recipe/:recipeName/edit' element={getRouteComponent(<EditRecipe />, 'sm')} />
+                    <Route path='/config' element={getRouteComponent(<Config />, 'sm')} />
+                    <Route path='/preferences' element={getRouteComponent(<Preferences />, 'sm')} />
+                    <Route path='/tos' element={getRouteComponent(<TermsOfService />, 'sm')} />
+                    <Route path='/privacy' element={getRouteComponent(<Privacy />, 'sm')} />
+                    <Route path='/auth' element={getRouteComponent(<Auth />, 'sm')} />
+                    <Route path='/admin/clean' element={getRouteComponent(<Clean />)} />
+                    <Route path='/admin/log' element={getRouteComponent(<SystemLog />)} />
+                    <Route path='*' element={getRouteComponent(<ErrorPage />, 'sm')} />
+                </Routes>
             </BrowserRouter>
         </Store>
     );

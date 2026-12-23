@@ -1,4 +1,7 @@
+import { DateTime } from 'luxon';
+
 import * as Constants from '../constants/constants';
+import {useCallback} from 'react';
 
 export const getPreferences = () => {
     const preferencesJSON = localStorage.getItem(Constants.STORAGE_PREFERENCES);
@@ -13,19 +16,7 @@ export const getPreferences = () => {
     return preferences;
 }
 
-export const getCurrentDateFormatted = () => {
-    const now = new Date();
-
-    const dateOptions = {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-    };
-
-    return `${new Intl.DateTimeFormat(undefined, dateOptions).format(now)}`.replace(/\//g, '');
-};
-
-export const getTimestampFormatted = (timestamp) => {
+export const formatTimestamp = (timestamp) => {
     let formattedDate = '';
 
     if (timestamp) {
@@ -58,6 +49,16 @@ export const getTimestampFormatted = (timestamp) => {
     return formattedDate;
 }
 
+export const formatISODateValue = (date, format) => {
+    let formattedDate = '';
+
+    if (date) {
+        const parsedDate = DateTime.fromISO(date.toString());
+        formattedDate = parsedDate.toLocaleString(format ? format : DateTime.DATETIME_FULL);
+    }
+
+    return formattedDate;
+}
 
 export const getErrorMessage = (error) => {
     let msg = '';

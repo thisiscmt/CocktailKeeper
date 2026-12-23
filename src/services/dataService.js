@@ -133,3 +133,54 @@ export const getSampleRecipes = async () => {
 
     return msg;
 };
+
+export const getLogData = async (page = 1, pageSize = 20, service, authHeader) => {
+    const config = getRequestConfig();
+    config.headers['Authorization'] = authHeader;
+
+    config.params = {
+        page,
+        pageSize,
+        service
+    }
+
+    const response = await Axios.get(`${import.meta.env.VITE_API_URL}/admin/log?`, config);
+
+    return response.data.rows;
+};
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+export const addLogEntry = (message, level, logData, authHeader) => {
+    const config = getRequestConfig();
+    config.headers['Authorization'] = authHeader;
+
+    Axios.post(`${import.meta.env.VITE_API_URL}/admin/log`, { message, level, logData }, getRequestConfig()).catch((error) => {
+        console.log('Something went wrong while logging error information: %o', error.message);
+    });
+};
+
+export const logError = (error, authHeader) => {
+    if (error instanceof Error) {
+        addLogEntry(error.message, 'error', { stack: error.stack });
+    }
+};
+
+export const clearLog = (authHeader) => {
+    const config = getRequestConfig();
+    config.headers['Authorization'] = authHeader;
+
+    return Axios.delete(`${import.meta.env.VITE_API_URL}/admin/log`, getRequestConfig());
+};
+
+const getRequestConfig = () => {
+    const config = {
+        withCredentials: true
+    };
+    const contentType = 'application/json';
+
+    config.headers = {
+        'Content-Type': contentType
+    };
+
+    return config;
+};

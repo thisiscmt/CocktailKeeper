@@ -18,6 +18,8 @@ const Privacy = (props) => {
     const { classes, cx } = useStyles(props);
     useDocumentTitle('Privacy Policy - Cocktail Keeper');
 
+    window.scrollTo({ top: 0, behavior: 'instant'});
+
     return (
         <Box className={cx(classes.mainContainer)}>
             <strong>Privacy Policy</strong>
