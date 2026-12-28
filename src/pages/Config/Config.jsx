@@ -23,7 +23,8 @@ const useStyles = makeStyles()((theme) => ({
         flex: 1,
         flexDirection: 'column',
         paddingBottom: '16px',
-        paddingTop: '16px'
+        paddingTop: '16px',
+        textAlign: 'center'
     },
 
     card: {

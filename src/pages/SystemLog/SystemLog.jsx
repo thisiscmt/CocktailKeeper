@@ -22,7 +22,10 @@ const useStyles = makeStyles()((theme) => ({
 
     mainContainer: {
         display: 'flex',
+        flex: 1,
         flexDirection: 'column',
+        marginBottom: '12px',
+        marginTop: '12px',
         rowGap: '10px'
     },
 
@@ -125,7 +128,7 @@ const useStyles = makeStyles()((theme) => ({
     },
 
     loadMoreButton: {
-        marginTop: '12px',
+        marginTop: '4px',
         textAlign: 'center'
     },
 
@@ -136,7 +139,7 @@ const useStyles = makeStyles()((theme) => ({
 
 const SystemLog = () => {
     const { classes, cx } = useStyles();
-    const { handleError } = useContext(MainContext);
+    const [ , dispatch ] = useContext(MainContext);
     const [ logData, setLogData ] = useState([]);
     const [ page, setPage ] = useState(1);
     const [ service, setService ] = useState('all');
@@ -154,7 +157,7 @@ const SystemLog = () => {
                 const response = await DataService.getLogData(page, pageSize, service, getAuthHeader());
                 setLogData(response);
             } catch (error) {
-                handleError(error);
+                dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: SharedService.getErrorMessage(error)} });
             } finally {
                 setRetrievedData(true);
                 setLoading(false);
@@ -164,7 +167,7 @@ const SystemLog = () => {
         if (!retrievedData) {
             getLogData();
         }
-    }, [service, page, pageSize, retrievedData, handleError]);
+    }, [service, page, pageSize, retrievedData, SharedService.getErrorMessage]);
 
     const getAuthHeader = () => {
         return 'Basic ' + window.btoa(localStorage.getItem(Constants.STORAGE_USER_NAME) + ':' + localStorage.getItem(Constants.STORAGE_PASSWORD));
@@ -182,7 +185,7 @@ const SystemLog = () => {
                 setPage(newPage);
             }
         } catch (error) {
-            handleError(error, 'An error occurred retrieving log data');
+            dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: SharedService.getErrorMessage(error, 'An error occurred retrieving log data')} });
         } finally {
             setLoadingMore(false);
         }
@@ -191,11 +194,11 @@ const SystemLog = () => {
     const handleClear = async () => {
         try {
             setClearing(true);
-            await DataService.clearLog(service, getAuthHeader());
+            await DataService.clearLog(getAuthHeader());
 
             setLogData([]);
         } catch (error) {
-            handleError(error, 'An error occurred clearing log data');
+            dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: SharedService.getErrorMessage(error, 'An error occurred clearing log data')} });
         } finally {
             setClearing(false);
         }

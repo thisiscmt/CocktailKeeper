@@ -154,7 +154,7 @@ export const addLogEntry = (message, level, logData, authHeader) => {
     const config = getRequestConfig();
     config.headers['Authorization'] = authHeader;
 
-    Axios.post(`${import.meta.env.VITE_API_URL}/admin/log`, { message, level, logData }, getRequestConfig()).catch((error) => {
+    Axios.post(`${import.meta.env.VITE_API_URL}/admin/log`, { message, level, logData }, config).catch((error) => {
         console.log('Something went wrong while logging error information: %o', error.message);
     });
 };
@@ -165,11 +165,11 @@ export const logError = (error, authHeader) => {
     }
 };
 
-export const clearLog = (authHeader) => {
+export const clearLog = (authHeader) => {``
     const config = getRequestConfig();
     config.headers['Authorization'] = authHeader;
 
-    return Axios.delete(`${import.meta.env.VITE_API_URL}/admin/log`, getRequestConfig());
+    return Axios.delete(`${import.meta.env.VITE_API_URL}/admin/log`, config);
 };
 
 const getRequestConfig = () => {

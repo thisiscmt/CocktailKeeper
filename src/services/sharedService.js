@@ -1,3 +1,4 @@
+import Axios from 'axios';
 import { DateTime } from 'luxon';
 
 import * as Constants from '../constants/constants';
@@ -68,26 +69,44 @@ export const formatISODateValue = (date, format) => {
     return formattedDate;
 }
 
-export const getErrorMessage = (error) => {
-    let msg = '';
+export const getErrorMessage = (error, msg) => {
+    const systemError = normalizeError(error);
+    const defaultMsg = 'An error occurred during the request';
+    let errorMsg;
 
-    if (error) {
-        if (error.response && typeof error.response.data && typeof error.response.data === 'string') {
-            msg = error.response.data;
-        } else if (error.response && error.response.statusText) {
-            msg = error.response.statusText;
-        } else {
-            if (error.message) {
-                msg = error.message;
-            }
-            else if (typeof error === 'string') {
-                msg = error;
-            }
-            else {
-                msg = 'An unexpected error occurred';
-            }
-        }
+    if (systemError.message) {
+        errorMsg = systemError.message;
+    } else if (systemError.code && systemError.code === 'ERR_CANCELED') {
+        errorMsg = 'The operation was cancelled';
+    } else if (systemError.data) {
+        errorMsg = systemError.data;
+    } else if (msg) {
+        errorMsg = msg;
+    } else {
+        errorMsg = defaultMsg;
     }
 
-    return msg;
+    return errorMsg;
+};
+
+const normalizeError = (error) => {
+    const systemError = {
+        message: ''
+    };
+
+    if (Axios.isAxiosError(error)) {
+        systemError.message = error.message;
+        systemError.code = error.code;
+        systemError.status = error.response?.status;
+        systemError.statusText = error.response?.statusText;
+        systemError.data = error.response?.data;
+
+        if (error.status === 403) {
+            systemError.message = 'You are not authorized to view this page';
+        }
+    } else if (error instanceof Error) {
+        systemError.message = error.message;
+    }
+
+    return systemError;
 };

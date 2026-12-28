@@ -23,8 +23,7 @@ const useStyles = makeStyles()(() => ({
         display: 'flex !important',
         flexDirection: 'column',
         height: '100vh',
-        maxHeight: '-webkit-fill-available',
-        textAlign: 'center'
+        maxHeight: '-webkit-fill-available'
     },
 
     siteBackground: {
@@ -66,7 +65,7 @@ function App() {
                     <Route path='/privacy' element={getRouteComponent(<Privacy />, 'sm')} />
                     <Route path='/auth' element={getRouteComponent(<Auth />, 'sm')} />
                     <Route path='/admin/clean' element={getRouteComponent(<Clean />)} />
-                    <Route path='/admin/log' element={getRouteComponent(<SystemLog />)} />
+                    <Route path='/admin/log' element={getRouteComponent(<SystemLog />, 'md')} />
                     <Route path='*' element={getRouteComponent(<ErrorPage />, 'sm')} />
                 </Routes>
             </BrowserRouter>

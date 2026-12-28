@@ -5,7 +5,10 @@ export const Colors = {
     backgroundGray: grey[200],
     whiteBackgroundBorderGray: grey[300],
     white: '#FFFFFF',
-    black: '#000000'
+    black: '#000000',
+    infoLogEntry: 'rgba(3, 169, 244, 0.50)',
+    warnLogEntry: 'rgba(255, 152, 0, 0.50)',
+    errorLogEntry: 'rgba(239, 83, 80, 0.50)'
 };
 
 export const buildThemeConfig = (overrides) => {
