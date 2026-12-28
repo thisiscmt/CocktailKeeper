@@ -6,6 +6,7 @@ import TableLoader from '../../components/TableLoader/TableLoader';
 import useDocumentTitle from '../../hooks/useDocumentTitle';
 import { MainContext } from '../../contexts/mainContext';
 import { Colors } from '../../services/themeService';
+import { AlertSeverity } from '../../enums/enums';
 import * as DataService from '../../services/dataService';
 import * as SharedService from '../../services/sharedService';
 import * as Constants from '../../constants/constants';
@@ -157,7 +158,7 @@ const SystemLog = () => {
                 const response = await DataService.getLogData(page, pageSize, service, getAuthHeader());
                 setLogData(response);
             } catch (error) {
-                dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: SharedService.getErrorMessage(error)} });
+                dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: SharedService.getErrorMessage(error), severity: AlertSeverity.Error} });
             } finally {
                 setRetrievedData(true);
                 setLoading(false);
@@ -185,7 +186,7 @@ const SystemLog = () => {
                 setPage(newPage);
             }
         } catch (error) {
-            dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: SharedService.getErrorMessage(error, 'An error occurred retrieving log data')} });
+            dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: SharedService.getErrorMessage(error, 'An error occurred retrieving log data'), severity: AlertSeverity.Error} });
         } finally {
             setLoadingMore(false);
         }
@@ -198,7 +199,7 @@ const SystemLog = () => {
 
             setLogData([]);
         } catch (error) {
-            dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: SharedService.getErrorMessage(error, 'An error occurred clearing log data')} });
+            dispatch({ type: 'SET_BANNER_MESSAGE', payload: {message: SharedService.getErrorMessage(error, 'An error occurred clearing log data')}, severity: AlertSeverity.Error });
         } finally {
             setClearing(false);
         }
