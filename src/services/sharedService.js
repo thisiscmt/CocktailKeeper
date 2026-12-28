@@ -1,7 +1,15 @@
 import { DateTime } from 'luxon';
 
 import * as Constants from '../constants/constants';
-import {useCallback} from 'react';
+
+export const dateFormatOptions = {
+    month: 'numeric',
+    day: 'numeric',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZoneName: 'short'
+};
 
 export const getPreferences = () => {
     const preferencesJSON = localStorage.getItem(Constants.STORAGE_PREFERENCES);

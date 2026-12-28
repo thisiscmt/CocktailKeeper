@@ -4,11 +4,11 @@ import { makeStyles } from 'tss-react/mui';
 
 import TableLoader from '../../components/TableLoader/TableLoader';
 import useDocumentTitle from '../../hooks/useDocumentTitle';
-import { MainContext } from '../../contexts/MainContext';
+import { MainContext } from '../../contexts/mainContext';
 import { Colors } from '../../services/themeService';
 import * as DataService from '../../services/dataService';
 import * as SharedService from '../../services/sharedService';
-import * as Constants from '../../constants/constants.js';
+import * as Constants from '../../constants/constants';
 
 const SaveIndicatorStyles = {
     color: Colors.white,
