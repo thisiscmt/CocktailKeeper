@@ -1,5 +1,6 @@
 import Axios from 'axios';
-import {DataProvider} from '../enums/enums.js';
+
+import { DataProvider } from '../enums/enums.js';
 import * as Constants from '../constants/constants.js';
 
 export const backupCocktailData = async (provider, cocktailData, authHeader) => {
@@ -149,21 +150,21 @@ export const getLogData = async (page = 1, pageSize = 20, service, authHeader) =
     return response.data.rows;
 };
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-export const addLogEntry = (message, level, logData, authHeader) => {
-    const config = getRequestConfig();
-    config.headers['Authorization'] = authHeader;
+// TODO: Add the ability to log UI errors
+// export const addLogEntry = (message, level, logData, authHeader) => {
+//     const config = getRequestConfig();
+//     config.headers['Authorization'] = authHeader;
+//
+//     Axios.post(`${import.meta.env.VITE_API_URL}/admin/log`, { message, level, logData }, config).catch((error) => {
+//         console.log('Something went wrong while logging error information: %o', error.message);
+//     });
+// };
 
-    Axios.post(`${import.meta.env.VITE_API_URL}/admin/log`, { message, level, logData }, config).catch((error) => {
-        console.log('Something went wrong while logging error information: %o', error.message);
-    });
-};
-
-export const logError = (error, authHeader) => {
-    if (error instanceof Error) {
-        addLogEntry(error.message, 'error', { stack: error.stack });
-    }
-};
+// export const logError = (error, authHeader) => {
+//     if (error instanceof Error) {
+//         addLogEntry(error.message, 'error', { stack: error.stack });
+//     }
+// };
 
 export const clearLog = (authHeader) => {``
     const config = getRequestConfig();

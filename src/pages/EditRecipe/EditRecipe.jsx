@@ -40,7 +40,8 @@ const useStyles = makeStyles()(() => ({
     },
 
     bottomControls: {
-        marginTop: '12px'
+        marginTop: '12px',
+        textAlign: 'center'
     },
 
     addLabel: {
@@ -111,12 +112,14 @@ const useStyles = makeStyles()(() => ({
     },
 
     editImage: {
-        marginBottom: '12px'
+        marginBottom: '12px',
+        textAlign: 'center'
     },
 
     changeBackgroundColor: {
         marginTop: '12px',
-        marginBottom: '12px'
+        marginBottom: '12px',
+        textAlign: 'center'
     }
 }));
 

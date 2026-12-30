@@ -1,5 +1,5 @@
 import React, { useContext, useState } from 'react';
-import { Box, MenuItem, Select } from '@mui/material';
+import { Box, Card, CardContent, MenuItem, Select } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 
 import { MainContext } from '../../contexts/mainContext.js';
@@ -18,6 +18,19 @@ const useStyles = makeStyles()(() => ({
         paddingBottom: '16px',
         paddingTop: '16px',
         textAlign: 'center'
+    },
+
+    card: {
+        marginLeft: '10px',
+        marginRight: '10px',
+
+        '& .MuiCardContent-root': {
+            padding: '12px 8px'
+        },
+
+        '& .MuiCardContent-root:last-child': {
+            paddingBottom: '12px'
+        }
     },
 
     defaultUnitLabel: {
@@ -54,26 +67,28 @@ const Preferences = (props) => {
 
     return (
         <Box className={cx(classes.mainContainer)}>
-            <Box>
-                <label className={cx(classes.defaultUnitLabel)}>Default unit:</label>
+            <Card className={cx(classes.card)}>
+                <CardContent>
+                    <label className={cx(classes.defaultUnitLabel)}>Default unit:</label>
 
-                <Select
-                    value={defaultUnit}
-                    onChange={handleDefaultUnitChange}
-                    className={classes.defaultUnitSelector}
-                    data-testid='SettingsDefaultUnit'
-                    size='small'
-                    variant='outlined'
-                    displayEmpty={true}
-                >
-                    <MenuItem value='' disabled={true}>Select unit</MenuItem>
-                    <MenuItem value='oz'>oz</MenuItem>
-                    <MenuItem value='ml'>ml</MenuItem>
-                    <MenuItem value='dash'>dash</MenuItem>
-                    <MenuItem value='tsp'>tsp</MenuItem>
-                    <MenuItem value='tbsp'>tbsp</MenuItem>
-                </Select>
-            </Box>
+                    <Select
+                        value={defaultUnit}
+                        onChange={handleDefaultUnitChange}
+                        className={classes.defaultUnitSelector}
+                        data-testid='SettingsDefaultUnit'
+                        size='small'
+                        variant='outlined'
+                        displayEmpty={true}
+                    >
+                        <MenuItem value='' disabled={true}>Select unit</MenuItem>
+                        <MenuItem value='oz'>oz</MenuItem>
+                        <MenuItem value='ml'>ml</MenuItem>
+                        <MenuItem value='dash'>dash</MenuItem>
+                        <MenuItem value='tsp'>tsp</MenuItem>
+                        <MenuItem value='tbsp'>tbsp</MenuItem>
+                    </Select>
+                </CardContent>
+            </Card>
         </Box>
     );
 }

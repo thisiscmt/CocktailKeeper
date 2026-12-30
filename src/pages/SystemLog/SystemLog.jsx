@@ -168,7 +168,7 @@ const SystemLog = () => {
         if (!retrievedData) {
             getLogData();
         }
-    }, [service, page, pageSize, retrievedData, SharedService.getErrorMessage]);
+    }, [service, page, pageSize, retrievedData, dispatch]);
 
     const getAuthHeader = () => {
         return 'Basic ' + window.btoa(localStorage.getItem(Constants.STORAGE_USER_NAME) + ':' + localStorage.getItem(Constants.STORAGE_PASSWORD));

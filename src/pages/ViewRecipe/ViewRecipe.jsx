@@ -25,7 +25,8 @@ const useStyles = makeStyles()(() => ({
     },
 
     recipeName: {
-        fontSize: '20px'
+        fontSize: '20px',
+        textAlign: 'center'
     },
 
     ingredient: {
